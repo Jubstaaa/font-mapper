@@ -59,7 +59,7 @@ export function applyToElement(el: HTMLElement): void {
     if (!match) return
     if (!isMappingInstalledLocally(match.mapping, cachedFonts)) return
 
-    const parsedSize = parseFloat(cs.fontSize)
+    const parsedSize = Number.parseFloat(cs.fontSize)
     const originalSizePx = Number.isFinite(parsedSize) ? parsedSize : 16
 
     const snapshots = {
@@ -144,19 +144,6 @@ export function rebuildLookup(mappings: FontMap): void {
     }
 }
 
-export function restoreElement(el: HTMLElement): void {
-    const state = overrides.get(el)
-    if (!state) return
-    restoreInline(el, 'font-family', state.inlineFontFamily)
-    restoreInline(el, 'font-size', state.inlineFontSize)
-    restoreInline(el, 'line-height', state.inlineLineHeight)
-    restoreInline(el, 'letter-spacing', state.inlineLetterSpacing)
-    restoreInline(el, 'word-spacing', state.inlineWordSpacing)
-    restoreInline(el, 'color', state.inlineColor)
-    el.removeAttribute(MAPPED_ATTR)
-    overrides.delete(el)
-}
-
 export function setCachedFonts(fonts: CachedLocalFont[]): void {
     cachedFonts = fonts
 }
@@ -186,6 +173,19 @@ function resolveLocalName(mapping: FontMapping): string {
         if (target) return target.postscriptName
     }
     return mapping.id || mapping.name
+}
+
+function restoreElement(el: HTMLElement): void {
+    const state = overrides.get(el)
+    if (!state) return
+    restoreInline(el, 'font-family', state.inlineFontFamily)
+    restoreInline(el, 'font-size', state.inlineFontSize)
+    restoreInline(el, 'line-height', state.inlineLineHeight)
+    restoreInline(el, 'letter-spacing', state.inlineLetterSpacing)
+    restoreInline(el, 'word-spacing', state.inlineWordSpacing)
+    restoreInline(el, 'color', state.inlineColor)
+    el.removeAttribute(MAPPED_ATTR)
+    overrides.delete(el)
 }
 
 function restoreInline(

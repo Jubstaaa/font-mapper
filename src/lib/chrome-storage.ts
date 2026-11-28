@@ -8,7 +8,7 @@ import type {
 
 export const STORAGE_KEY = 'fontMapperMappings'
 export const FONT_CACHE_KEY = 'fontMapperLocalFonts'
-export const FONT_CACHE_VERSION_KEY = 'fontMapperLocalFontsVersion'
+const FONT_CACHE_VERSION_KEY = 'fontMapperLocalFontsVersion'
 export const FONT_CACHE_VERSION = 2
 
 export async function loadCachedLocalFonts(): Promise<CachedLocalFont[]> {
@@ -70,7 +70,7 @@ export async function importAllSettings(
         const existing = await loadAllMappings()
         next = { ...existing }
         for (const [host, mappings] of Object.entries(normalized)) {
-            next[host] = { ...(next[host] ?? {}), ...mappings }
+            next[host] = { ...next[host], ...mappings }
         }
     } else {
         next = normalized

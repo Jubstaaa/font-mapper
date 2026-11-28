@@ -107,7 +107,7 @@ export async function listLocalFonts(): Promise<LocalFont[]> {
 }
 
 function isBoldStyle(style: string): boolean {
-    const s = style.toLowerCase().replace(/\s+/g, '')
+    const s = style.toLowerCase().replaceAll(/\s+/g, '')
     if (!s.includes('bold')) return false
     if (s.includes('semibold') || s.includes('demibold')) return false
     if (s.includes('extrabold') || s.includes('ultrabold')) return false

@@ -18,7 +18,7 @@ function font(
     return {
         family,
         fullName,
-        postscriptName: `${family}-${style}`.replace(/\s+/g, ''),
+        postscriptName: `${family}-${style}`.replaceAll(/\s+/g, ''),
         style,
     }
 }
