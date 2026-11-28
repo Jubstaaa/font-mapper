@@ -1,32 +1,17 @@
-<div align="center">
-
-<img src="public/icon-128.png" width="96" height="96" alt="FontMapper" />
-
 # FontMapper
 
 **Replace any website's fonts with the fonts installed on your computer — per domain, instantly.**
 
-<sub>System fonts, downloaded fonts, anything — FontMapper reads them directly via Chrome's Local Font Access API and lets you assign any of them as a replacement on any site.</sub>
+System fonts, downloaded fonts, anything — FontMapper reads them directly via Chrome's Local Font Access API and lets you assign any of them as a replacement on any site.
 
-<p>
-  <a href="https://chromewebstore.google.com/detail/gfdmhpidmomcbghfoejkcpjdklbdcdnn"><img alt="Chrome Web Store" src="https://img.shields.io/chrome-web-store/v/gfdmhpidmomcbghfoejkcpjdklbdcdnn?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white&color=4285F4"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-4285F4"></a>
-  <a href="https://github.com/Jubstaaa/font-mapper/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Jubstaaa/font-mapper?color=4285F4"></a>
-</p>
+<img src="public/icon-128.png" width="96" height="96" alt="FontMapper" />
 
-<p>
-  <a href="https://chromewebstore.google.com/detail/gfdmhpidmomcbghfoejkcpjdklbdcdnn"><img alt="Add to Chrome — it's free" src="https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
-</p>
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/gfdmhpidmomcbghfoejkcpjdklbdcdnn?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white&color=4285F4)](https://chromewebstore.google.com/detail/gfdmhpidmomcbghfoejkcpjdklbdcdnn)
+[![License](https://img.shields.io/badge/license-MIT-4285F4)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/Jubstaaa/font-mapper?color=4285F4)](https://github.com/Jubstaaa/font-mapper/stargazers)
+[![Add to Chrome — it's free](https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/gfdmhpidmomcbghfoejkcpjdklbdcdnn)
 
-</div>
-
-<p align="center">
-  <img src="store/screenshot-1280x800.png" alt="FontMapper hero" />
-</p>
-
----
-
-## What it does
+<img src="store/screenshot-1280x800.png" alt="FontMapper hero" />
 
 FontMapper is a Chrome extension that lets you change website fonts using the fonts already installed on your computer. Open the popup on any page, see every font family the site is using, swap each one for any font on your machine, and FontMapper remembers your choices — per domain, applied automatically on every visit.
 
@@ -51,19 +36,7 @@ Built for people who care about typography, accessibility, or just don't like ho
   <img src="store/screenshot-options-1280x800.jpg" alt="FontMapper options page with local font cache and backup &amp; restore controls" width="900" />
 </p>
 
-## How it works
-
-FontMapper walks every element on the page, reads its computed `font-family` chain, and applies an inline override on each element whose chain references a mapped family:
-
-```js
-el.style.setProperty('font-family', '"Product Sans"', 'important')
-```
-
-This intercepts named families (Arial, Sohne), generic keywords (`sans-serif`, `serif`, `monospace`), and system aliases (`-apple-system`, `system-ui`) — anywhere a page's font stack falls back, your mapping wins. A `MutationObserver` keeps it up to date as the page injects new content.
-
-Per-domain preferences are persisted via `chrome.storage.sync` so they follow your Chrome profile across devices. There are no FontMapper servers — Google's encrypted profile sync is the only network path.
-
-## Install
+## Getting started
 
 ### From the Chrome Web Store
 
@@ -87,6 +60,18 @@ Then in Chrome:
 3. Click **Load unpacked**
 4. Select the `dist/` folder
 
+## How it works
+
+FontMapper walks every element on the page, reads its computed `font-family` chain, and applies an inline override on each element whose chain references a mapped family:
+
+```js
+el.style.setProperty('font-family', '"Product Sans"', 'important')
+```
+
+This intercepts named families (Arial, Sohne), generic keywords (`sans-serif`, `serif`, `monospace`), and system aliases (`-apple-system`, `system-ui`) — anywhere a page's font stack falls back, your mapping wins. A `MutationObserver` keeps it up to date as the page injects new content.
+
+Per-domain preferences are persisted via `chrome.storage.sync` so they follow your Chrome profile across devices. There are no FontMapper servers — Google's encrypted profile sync is the only network path.
+
 ## Development
 
 ```bash
@@ -105,7 +90,7 @@ CI runs audit, format check, lint, typecheck, tests and build on every pull requ
 `typescript` is aliased to `@typescript/typescript6` because typescript-eslint still needs the
 TypeScript 6 compiler API; `tsc` itself comes from `@typescript/native` (TypeScript 7).
 
-## Tech stack
+### Tech stack
 
 | Layer        | Tools                                                                                                      |
 | ------------ | ---------------------------------------------------------------------------------------------------------- |
@@ -114,7 +99,7 @@ TypeScript 6 compiler API; `tsc` itself comes from `@typescript/native` (TypeScr
 | Components   | shadcn/ui (new-york), Radix UI, cmdk, lucide-react                                                         |
 | Browser APIs | Local Font Access, `chrome.storage.sync/local`, `chrome.action`, `chrome.tabs`, MV3 service worker + ports |
 
-## Project structure
+### Project structure
 
 Flat per-feature folders, one per extension surface. Code lives next to its only consumer; `lib/` holds what more than one surface shares. Each `*.test.ts` sits next to the file it covers.
 
@@ -169,14 +154,10 @@ scripts/                              Release tooling: Chrome Web Store upload +
 
 FontMapper sends nothing to the developer or any third party: no servers, no analytics, no telemetry, no accounts. Your mappings are saved in `chrome.storage.sync`, so Chrome Sync carries them to your other signed-in Chrome browsers; the cached list of installed fonts stays in `chrome.storage.local` on this device. Details in [PRIVACY.md](PRIVACY.md). The full source is in this repo.
 
-## License
-
-MIT
-
----
-
-<div align="center">
+## Support
 
 If FontMapper made your day a little better, [**leave a review on the Chrome Web Store**](https://chromewebstore.google.com/detail/gfdmhpidmomcbghfoejkcpjdklbdcdnn) or ⭐ this repo. It really helps.
 
-</div>
+## License
+
+MIT
