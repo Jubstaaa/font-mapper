@@ -2,3 +2,4 @@ dist
 bun.lock
 store
 public
+CHANGELOG.md
