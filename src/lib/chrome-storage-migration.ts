@@ -7,7 +7,7 @@ export async function migrateMappingsToSync(): Promise<void> {
     if (!local || typeof local !== 'object') return
     const sync = (await chrome.storage.sync.get(STORAGE_KEY))[STORAGE_KEY]
     const merged: FontMapStore = normalizeStore({
-        ...(sync ?? {}),
+        ...(sync as Record<string, unknown> | undefined),
         ...(local as Record<string, unknown>),
     })
     try {

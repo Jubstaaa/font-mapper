@@ -53,7 +53,7 @@ export function parseFontFamilyChain(value: string): string[] {
 }
 
 export function pickPickerName(value: string): null | string {
-    const trimmed = value.trim().replace(/^["']|["']$/g, '')
+    const trimmed = value.trim().replaceAll(/^["']|["']$/g, '')
     if (!trimmed) return null
     if (CSS_WIDE_KEYWORDS.has(trimmed.toLowerCase())) return null
     return trimmed

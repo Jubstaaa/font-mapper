@@ -59,7 +59,7 @@ export function applyToElement(el: HTMLElement): void {
     if (!match) return
     if (!isMappingInstalledLocally(match.mapping, cachedFonts)) return
 
-    const parsedSize = parseFloat(cs.fontSize)
+    const parsedSize = Number.parseFloat(cs.fontSize)
     const originalSizePx = Number.isFinite(parsedSize) ? parsedSize : 16
 
     const snapshots = {

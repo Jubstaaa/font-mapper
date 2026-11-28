@@ -70,7 +70,7 @@ export async function importAllSettings(
         const existing = await loadAllMappings()
         next = { ...existing }
         for (const [host, mappings] of Object.entries(normalized)) {
-            next[host] = { ...(next[host] ?? {}), ...mappings }
+            next[host] = { ...next[host], ...mappings }
         }
     } else {
         next = normalized

@@ -35,5 +35,5 @@ export function quoteFamily(name: string): string {
     ) {
         return name
     }
-    return `"${name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+    return `"${name.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`
 }
