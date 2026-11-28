@@ -1,6 +1,11 @@
 {
     "name": "font-mapper",
     "version": "0.9.4",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Jubstaaa/font-mapper.git"
+    },
     "packageManager": "bun@1.4.4",
     "private": true,
     "type": "module",
