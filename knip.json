@@ -1,0 +1,9 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "entry": [
+        "src/background/background.ts",
+        "src/content/content.ts",
+        "src/options/main.tsx"
+    ],
+    "ignore": ["src/components/ui/**"]
+}

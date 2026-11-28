@@ -2,17 +2,8 @@ import type { FontMap } from './chrome-storage.types'
 
 export const POPUP_PORT_NAME = 'font-mapper-popup'
 
-export interface ApplyMappingsMessage {
-    mappings: FontMap
-    type: 'APPLY_MAPPINGS'
-}
-
 export interface ApplyMappingsResponse {
     ok: true
-}
-
-export interface ClearHighlightMessage {
-    type: 'CLEAR_HIGHLIGHT'
 }
 
 export type ExtensionMessage =
@@ -21,21 +12,30 @@ export type ExtensionMessage =
     | GetUsedFontsMessage
     | HighlightFontMessage
 
-export interface GetUsedFontsMessage {
-    type: 'GET_USED_FONTS'
-}
-
 export interface GetUsedFontsResponse {
     fonts: string[]
     hostname: string
 }
 
-export interface HighlightFontMessage {
+export type PortMessage = ClearHighlightMessage | HighlightFontMessage
+
+interface ApplyMappingsMessage {
+    mappings: FontMap
+    type: 'APPLY_MAPPINGS'
+}
+
+interface ClearHighlightMessage {
+    type: 'CLEAR_HIGHLIGHT'
+}
+
+interface GetUsedFontsMessage {
+    type: 'GET_USED_FONTS'
+}
+
+interface HighlightFontMessage {
     font: string
     type: 'HIGHLIGHT_FONT'
 }
-
-export type PortMessage = ClearHighlightMessage | HighlightFontMessage
 
 export function sendToTab<TResponse>(
     tabId: number,
