@@ -3,6 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { normalizeMappings } from './mapping-schema'
 
 describe('normalizeMappings', () => {
+    it('drops a __proto__ key instead of swapping the prototype', () => {
+        const out = normalizeMappings(
+            JSON.parse('{"__proto__":{"name":"X"},"a":"A"}')
+        )
+
+        expect(Object.getPrototypeOf(out)).toBe(Object.prototype)
+        expect(Object.keys(out)).toEqual(['a'])
+    })
+
     it('prefers the current shape over a legacy font key', () => {
         expect(
             normalizeMappings({ Arial: { font: 'Old', name: 'New' } })
