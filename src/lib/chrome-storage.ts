@@ -1,3 +1,5 @@
+import { logIgnored } from '@/lib/ignore-error'
+
 import type {
     CachedLocalFont,
     ExportPayload,
@@ -5,7 +7,6 @@ import type {
     FontMapping,
     FontMapStore,
 } from './chrome-storage.types'
-
 export const STORAGE_KEY = 'fontMapperMappings'
 export const FONT_CACHE_KEY = 'fontMapperLocalFonts'
 const FONT_CACHE_VERSION_KEY = 'fontMapperLocalFontsVersion'
@@ -32,7 +33,7 @@ export async function saveCachedLocalFonts(
     })
 }
 
-const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
+const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i
 
 export async function clearAllSettings(): Promise<void> {
     await Promise.allSettled([
@@ -122,7 +123,7 @@ export function onMappingsChanged(
             pending = false
             loadAllMappings()
                 .then(callback)
-                .catch(() => {})
+                .catch(logIgnored('mapping reload after a storage change'))
         })
     }
     chrome.storage.onChanged.addListener(listener)
@@ -221,7 +222,9 @@ async function readRawMappings(): Promise<unknown> {
 async function writeRawMappings(store: FontMapStore): Promise<void> {
     try {
         await chrome.storage.sync.set({ [STORAGE_KEY]: store })
-        await chrome.storage.local.remove(STORAGE_KEY).catch(() => {})
+        await chrome.storage.local
+            .remove(STORAGE_KEY)
+            .catch(logIgnored('local copy removal'))
     } catch (err) {
         console.warn(
             'FontMapper: sync write failed, falling back to local',

@@ -8,3 +8,9 @@ dist
 *.tsbuildinfo
 bun.lockb
 docs/
+
+.mcp.json
+.claude
+.env
+.env.*
+!.env.example
