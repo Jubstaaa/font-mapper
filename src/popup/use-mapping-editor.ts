@@ -18,6 +18,18 @@ interface MappingEditorInput {
     tabId: null | number
 }
 
+interface PatchInput {
+    hostname: string
+    mappings: FontMap
+    persistDebounced: (host: string, next: FontMap) => void
+    sendApply: (next: FontMap) => void
+    setMappings: Dispatch<SetStateAction<FontMap>>
+}
+
+interface PersistenceInput {
+    tabId: null | number
+}
+
 export function useMappingEditor({
     hostname,
     localFontIndex,
@@ -25,30 +37,9 @@ export function useMappingEditor({
     setMappings,
     tabId,
 }: MappingEditorInput) {
-    const persistDebounced = useDebouncedCallback(
-        (host: string, next: FontMap) => void saveMappingsForHost(host, next),
-        PERSIST_DEBOUNCE_MS
-    )
-
-    const persistNow = useCallback(
-        async (host: string, next: FontMap) => {
-            persistDebounced.cancel()
-            await saveMappingsForHost(host, next)
-        },
-        [persistDebounced]
-    )
-
-    const sendApply = useCallback(
-        (next: FontMap) => {
-            if (tabId != null) {
-                void sendToTab<ApplyMappingsResponse>(tabId, {
-                    mappings: next,
-                    type: 'APPLY_MAPPINGS',
-                })
-            }
-        },
-        [tabId]
-    )
+    const { persistDebounced, persistNow, sendApply } = useMappingPersistence({
+        tabId,
+    })
 
     const handleChange = useCallback(
         async (source: string, target: null | string) => {
@@ -60,6 +51,30 @@ export function useMappingEditor({
         [mappings, hostname, localFontIndex, persistNow, sendApply, setMappings]
     )
 
+    const patches = useMappingPatches({
+        hostname,
+        mappings,
+        persistDebounced,
+        sendApply,
+        setMappings,
+    })
+
+    const handleReset = useCallback(async () => {
+        setMappings({})
+        await persistNow(hostname, {})
+        sendApply({})
+    }, [hostname, persistNow, sendApply, setMappings])
+
+    return { ...patches, handleChange, handleReset }
+}
+
+function useMappingPatches({
+    hostname,
+    mappings,
+    persistDebounced,
+    sendApply,
+    setMappings,
+}: PatchInput) {
     const patchMapping = useCallback(
         (source: string, patch: Partial<FontMapping>) => {
             const current = mappings[source]
@@ -120,20 +135,41 @@ export function useMappingEditor({
         [patchMapping]
     )
 
-    const handleReset = useCallback(async () => {
-        setMappings({})
-        await persistNow(hostname, {})
-        sendApply({})
-    }, [hostname, persistNow, sendApply, setMappings])
-
     return {
-        handleChange,
         handleColorChange,
         handleLetterSpacingChange,
         handleLineHeightChange,
-        handleReset,
         handleScaleChange,
         handleStyleChange,
         handleWordSpacingChange,
     }
+}
+
+function useMappingPersistence({ tabId }: PersistenceInput) {
+    const persistDebounced = useDebouncedCallback(
+        (host: string, next: FontMap) => void saveMappingsForHost(host, next),
+        PERSIST_DEBOUNCE_MS
+    )
+
+    const persistNow = useCallback(
+        async (host: string, next: FontMap) => {
+            persistDebounced.cancel()
+            await saveMappingsForHost(host, next)
+        },
+        [persistDebounced]
+    )
+
+    const sendApply = useCallback(
+        (next: FontMap) => {
+            if (tabId != null) {
+                void sendToTab<ApplyMappingsResponse>(tabId, {
+                    mappings: next,
+                    type: 'APPLY_MAPPINGS',
+                })
+            }
+        },
+        [tabId]
+    )
+
+    return { persistDebounced, persistNow, sendApply }
 }
