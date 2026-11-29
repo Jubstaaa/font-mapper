@@ -35,6 +35,21 @@ const SCALE_MAX = 2
 const SCALE_STEP = 0.05
 const SCALE_DEFAULT = 1
 
+type MappingControlsProps = Pick<
+    FontMappingRowProps,
+    | 'onColorChange'
+    | 'onLetterSpacingChange'
+    | 'onLineHeightChange'
+    | 'onScaleChange'
+    | 'onStyleChange'
+    | 'onWordSpacingChange'
+    | 'variants'
+> & {
+    inert: boolean
+    mapped: string
+    mapping: FontMapping
+}
+
 export function FontMappingRow({
     mapping,
     onChange,
@@ -52,12 +67,6 @@ export function FontMappingRow({
     variants,
 }: FontMappingRowProps) {
     const mapped = mapping?.name ?? null
-    const boldActive = mapping?.bold === true
-    const italicActive = mapping?.italic === true
-    const boldAvailable =
-        Boolean(variants?.bold) || Boolean(variants?.boldItalic)
-    const italicAvailable =
-        Boolean(variants?.italic) || Boolean(variants?.boldItalic)
 
     const warning = deriveMappingWarning({
         mappedName: mapped,
@@ -115,41 +124,74 @@ export function FontMappingRow({
             )}
 
             {mapped && mapping && (
-                <>
-                    <LabeledSlider
-                        defaultValue={SCALE_DEFAULT}
-                        formatValue={v => `${Math.round(v * 100)}%`}
-                        inert={inert}
-                        label="Scale"
-                        max={SCALE_MAX}
-                        min={SCALE_MIN}
-                        onCommit={onScaleChange}
-                        onReset={() => {
-                            onScaleChange(SCALE_DEFAULT)
-                        }}
-                        persistedValue={mapping.scale ?? SCALE_DEFAULT}
-                        step={SCALE_STEP}
-                    />
-                    <StyleToggles
-                        boldActive={boldActive}
-                        boldAvailable={boldAvailable}
-                        inert={inert}
-                        italicActive={italicActive}
-                        italicAvailable={italicAvailable}
-                        mappedName={mapped}
-                        onChange={onStyleChange}
-                    />
-                    <AdvancedSection
-                        inert={inert}
-                        mapping={mapping}
-                        onColorChange={onColorChange}
-                        onLetterSpacingChange={onLetterSpacingChange}
-                        onLineHeightChange={onLineHeightChange}
-                        onWordSpacingChange={onWordSpacingChange}
-                    />
-                </>
+                <MappingControls
+                    inert={inert}
+                    mapped={mapped}
+                    mapping={mapping}
+                    onColorChange={onColorChange}
+                    onLetterSpacingChange={onLetterSpacingChange}
+                    onLineHeightChange={onLineHeightChange}
+                    onScaleChange={onScaleChange}
+                    onStyleChange={onStyleChange}
+                    onWordSpacingChange={onWordSpacingChange}
+                    variants={variants}
+                />
             )}
         </li>
+    )
+}
+
+function MappingControls({
+    inert,
+    mapped,
+    mapping,
+    onColorChange,
+    onLetterSpacingChange,
+    onLineHeightChange,
+    onScaleChange,
+    onStyleChange,
+    onWordSpacingChange,
+    variants,
+}: MappingControlsProps) {
+    const boldAvailable =
+        Boolean(variants?.bold) || Boolean(variants?.boldItalic)
+    const italicAvailable =
+        Boolean(variants?.italic) || Boolean(variants?.boldItalic)
+
+    return (
+        <>
+            <LabeledSlider
+                defaultValue={SCALE_DEFAULT}
+                formatValue={v => `${Math.round(v * 100)}%`}
+                inert={inert}
+                label="Scale"
+                max={SCALE_MAX}
+                min={SCALE_MIN}
+                onCommit={onScaleChange}
+                onReset={() => {
+                    onScaleChange(SCALE_DEFAULT)
+                }}
+                persistedValue={mapping.scale ?? SCALE_DEFAULT}
+                step={SCALE_STEP}
+            />
+            <StyleToggles
+                boldActive={mapping.bold === true}
+                boldAvailable={boldAvailable}
+                inert={inert}
+                italicActive={mapping.italic === true}
+                italicAvailable={italicAvailable}
+                mappedName={mapped}
+                onChange={onStyleChange}
+            />
+            <AdvancedSection
+                inert={inert}
+                mapping={mapping}
+                onColorChange={onColorChange}
+                onLetterSpacingChange={onLetterSpacingChange}
+                onLineHeightChange={onLineHeightChange}
+                onWordSpacingChange={onWordSpacingChange}
+            />
+        </>
     )
 }
 

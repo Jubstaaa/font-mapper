@@ -63,36 +63,7 @@ export function BackupCard({
                     </Button>
                 </div>
                 <Separator />
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button
-                            className="w-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/60"
-                            size="sm"
-                            variant="outline">
-                            <Trash2 className="mr-1.5 size-3.5" />
-                            Clear all mappings
-                        </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>
-                                Clear all mappings?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Delete all font mappings on every site? This
-                                cannot be undone.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                                onClick={() => void onReset()}
-                                variant="destructive">
-                                Delete all
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
+                <ClearMappingsDialog onReset={onReset} />
                 <input
                     accept="application/json,.json"
                     className="hidden"
@@ -128,5 +99,38 @@ export function BackupCard({
                 Import replaces all current mappings with the file's contents.
             </p>
         </section>
+    )
+}
+
+function ClearMappingsDialog({ onReset }: Pick<BackupCardProps, 'onReset'>) {
+    return (
+        <AlertDialog>
+            <AlertDialogTrigger asChild>
+                <Button
+                    className="w-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/60"
+                    size="sm"
+                    variant="outline">
+                    <Trash2 className="mr-1.5 size-3.5" />
+                    Clear all mappings
+                </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Clear all mappings?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Delete all font mappings on every site? This cannot be
+                        undone.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                        onClick={() => void onReset()}
+                        variant="destructive">
+                        Delete all
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
     )
 }
