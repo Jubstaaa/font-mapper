@@ -1,7 +1,7 @@
 import type { IConfiguration } from 'dependency-cruiser'
 
 const config: IConfiguration = {
-    extends: '@jubstaa/config/dist/dependency-cruiser.js',
+    extends: '@jubstaa/config/dependency-cruiser',
     forbidden: [
         {
             from: {
