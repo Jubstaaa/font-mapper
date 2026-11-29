@@ -1,3 +1,5 @@
+import type { FontMapping } from './mapping-schema'
+
 export interface CachedLocalFont {
     family: string
     fullName: string
@@ -12,16 +14,6 @@ export interface ExportPayload {
 }
 
 export type FontMap = Record<string, FontMapping>
-export interface FontMapping {
-    bold?: boolean | undefined
-    color?: string | undefined
-    id?: string | undefined
-    italic?: boolean | undefined
-    letterSpacing?: number | undefined
-    lineHeight?: number | undefined
-    name: string
-    scale?: number | undefined
-    wordSpacing?: number | undefined
-}
+export type { FontMapping }
 
 export type FontMapStore = Record<string, FontMap>
