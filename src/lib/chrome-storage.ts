@@ -10,14 +10,17 @@ import type {
 import { normalizeMappings } from './mapping-schema'
 
 export const STORAGE_KEY = 'fontMapperMappings'
+const HOST_KEY_PREFIX = 'fontMapperHost:'
+const MAX_HOST_LENGTH = 253
 export const FONT_CACHE_KEY = 'fontMapperLocalFonts'
 const FONT_CACHE_VERSION_KEY = 'fontMapperLocalFontsVersion'
 export const FONT_CACHE_VERSION = 2
 
 export async function clearAllSettings(): Promise<void> {
-    await Promise.allSettled([
-        chrome.storage.sync.remove(STORAGE_KEY),
-        chrome.storage.local.remove(STORAGE_KEY),
+    const keys = [STORAGE_KEY, ...(await listHostKeys())]
+    await Promise.all([
+        chrome.storage.sync.remove(keys),
+        chrome.storage.local.remove(keys),
     ])
 }
 
@@ -28,6 +31,10 @@ export async function exportAllSettings(): Promise<ExportPayload> {
         mappings,
         version: 1,
     }
+}
+
+export function hostKey(hostname: string): string {
+    return `${HOST_KEY_PREFIX}${hostname}`
 }
 
 export async function importAllSettings(
@@ -56,7 +63,7 @@ export async function importAllSettings(
         next = normalized
     }
 
-    await writeRawMappings(next)
+    await replaceAllMappings(next)
 
     const hostCount = Object.keys(next).length
     const mappingCount = Object.values(next).reduce(
@@ -66,8 +73,23 @@ export async function importAllSettings(
     return { hostCount, mappingCount }
 }
 
+export function isMappingsKey(key: string): boolean {
+    return key.startsWith(HOST_KEY_PREFIX)
+}
+
 export async function loadAllMappings(): Promise<FontMapStore> {
-    return normalizeStore(await readRawMappings())
+    const [sync, local] = await Promise.all([
+        chrome.storage.sync.get(null),
+        chrome.storage.local.get(null),
+    ])
+    const raw: Record<string, unknown> = {}
+    for (const area of [sync, local]) {
+        for (const [key, value] of Object.entries(area)) {
+            const host = hostFromKey(key)
+            if (host !== null) raw[host] = value
+        }
+    }
+    return normalizeStore(raw)
 }
 
 export async function loadCachedLocalFonts(): Promise<CachedLocalFont[]> {
@@ -83,8 +105,12 @@ export async function loadCachedLocalFontsVersion(): Promise<number> {
 }
 
 export async function loadMappingsForHost(hostname: string): Promise<FontMap> {
-    const all = await loadAllMappings()
-    return all[hostname] ?? {}
+    const key = hostKey(hostname)
+    const [local, sync] = await Promise.all([
+        chrome.storage.local.get(key),
+        chrome.storage.sync.get(key),
+    ])
+    return normalizeMappings(local[key] ?? sync[key])
 }
 
 export function normalizeStore(raw: unknown): FontMapStore {
@@ -93,6 +119,7 @@ export function normalizeStore(raw: unknown): FontMapStore {
     for (const [host, value] of Object.entries(
         raw as Record<string, unknown>
     )) {
+        if (host === '__proto__' || host.length > MAX_HOST_LENGTH) continue
         out[host] = normalizeMappings(value)
     }
     return out
@@ -106,7 +133,10 @@ export function onMappingsChanged(
         changes: Record<string, chrome.storage.StorageChange>,
         area: chrome.storage.AreaName
     ) => {
-        if ((area !== 'sync' && area !== 'local') || !changes[STORAGE_KEY])
+        if (
+            (area !== 'sync' && area !== 'local') ||
+            !Object.keys(changes).some(isMappingsKey)
+        )
             return
         if (pending) return
         pending = true
@@ -136,34 +166,61 @@ export async function saveMappingsForHost(
     hostname: string,
     mappings: FontMap
 ): Promise<void> {
-    const all = await loadAllMappings()
-    const next =
-        Object.keys(mappings).length === 0
-            ? Object.fromEntries(
-                  Object.entries(all).filter(([key]) => key !== hostname)
-              )
-            : { ...all, [hostname]: mappings }
-    await writeRawMappings(next)
+    if (Object.keys(mappings).length === 0) {
+        const key = hostKey(hostname)
+        await Promise.all([
+            chrome.storage.sync.remove(key),
+            chrome.storage.local.remove(key),
+        ])
+        return
+    }
+    await writeHosts({ [hostname]: mappings })
 }
 
-async function readRawMappings(): Promise<unknown> {
-    const local = await chrome.storage.local.get(STORAGE_KEY)
-    if (local[STORAGE_KEY] !== undefined) return local[STORAGE_KEY]
-    const sync = await chrome.storage.sync.get(STORAGE_KEY)
-    return sync[STORAGE_KEY]
+function hostFromKey(key: string): null | string {
+    return key.startsWith(HOST_KEY_PREFIX)
+        ? key.slice(HOST_KEY_PREFIX.length)
+        : null
 }
 
-async function writeRawMappings(store: FontMapStore): Promise<void> {
+async function listHostKeys(): Promise<string[]> {
+    const [sync, local] = await Promise.all([
+        chrome.storage.sync.get(null),
+        chrome.storage.local.get(null),
+    ])
+    return [
+        ...new Set(
+            [...Object.keys(sync), ...Object.keys(local)].filter(isMappingsKey)
+        ),
+    ]
+}
+
+async function replaceAllMappings(store: FontMapStore): Promise<void> {
+    const wanted = new Set(Object.keys(store).map(hostKey))
+    const stale = (await listHostKeys()).filter(key => !wanted.has(key))
+    await writeHosts(store)
+    if (stale.length) {
+        await Promise.all([
+            chrome.storage.sync.remove(stale),
+            chrome.storage.local.remove(stale),
+        ])
+    }
+}
+
+async function writeHosts(store: FontMapStore): Promise<void> {
+    const items = Object.fromEntries(
+        Object.entries(store).map(([host, map]) => [hostKey(host), map])
+    )
     try {
-        await chrome.storage.sync.set({ [STORAGE_KEY]: store })
+        await chrome.storage.sync.set(items)
         await chrome.storage.local
-            .remove(STORAGE_KEY)
+            .remove(Object.keys(items))
             .catch(logIgnored('local copy removal'))
     } catch (err) {
         console.warn(
-            'FontMapper: sync write failed, falling back to local',
+            'FontMapper: sync write failed (per-item limit is 8 KB), keeping these sites on this device only',
             err
         )
-        await chrome.storage.local.set({ [STORAGE_KEY]: store })
+        await chrome.storage.local.set(items)
     }
 }

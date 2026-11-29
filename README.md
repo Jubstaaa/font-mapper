@@ -70,7 +70,7 @@ el.style.setProperty('font-family', '"Product Sans"', 'important')
 
 This intercepts named families (Arial, Sohne), generic keywords (`sans-serif`, `serif`, `monospace`), and system aliases (`-apple-system`, `system-ui`) — anywhere a page's font stack falls back, your mapping wins. A `MutationObserver` keeps it up to date as the page injects new content.
 
-Per-domain preferences are persisted via `chrome.storage.sync` so they follow your Chrome profile across devices. There are no FontMapper servers — Google's encrypted profile sync is the only network path.
+Per-domain preferences are persisted via `chrome.storage.sync`, one item per site (`fontMapperHost:<hostname>`), so they follow your Chrome profile across devices. Chrome caps one sync item at 8 KB; if a single site's mappings exceed it, that site alone is kept in `chrome.storage.local` on this device (a warning is logged) and the rest keep syncing. There are no FontMapper servers — Google's encrypted profile sync is the only network path.
 
 ## Development
 
@@ -141,9 +141,9 @@ src/
 │   ├── backup-card.tsx               Export, import and clear mappings
 │   └── options.hooks.ts              useFontAccess + useBackupActions
 ├── lib/                              Shared by more than one surface
-│   ├── chrome-storage.ts             CRUD over chrome.storage.sync (with local fallback)
+│   ├── chrome-storage.ts             Per-site CRUD over chrome.storage.sync (per-site local fallback)
 │   ├── chrome-storage.types.ts       Stored data shapes
-│   ├── chrome-storage-migration.ts   One-shot local → sync migration
+│   ├── chrome-storage-migration.ts   One-shot migration from the single-key store to per-site keys
 │   ├── chrome-fonts.ts               Local Font Access enumeration + variant picking
 │   ├── chrome-messaging.ts           Type-safe popup ↔ content messages
 │   ├── ignore-error.ts               logIgnored: logs errors that are deliberately not handled
