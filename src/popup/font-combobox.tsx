@@ -76,31 +76,14 @@ export function FontCombobox({
                         <CommandList className="max-h-[220px]">
                             <CommandEmpty>No matching font.</CommandEmpty>
                             <CommandGroup>
-                                {options.map(opt => (
-                                    <CommandItem
-                                        className="text-xs"
-                                        key={opt}
-                                        onSelect={() => {
-                                            onSelect(opt === value ? null : opt)
-                                            setOpen(false)
-                                        }}
-                                        style={{
-                                            fontFamily: `${quoteFamily(opt)}, sans-serif`,
-                                        }}
-                                        value={opt}>
-                                        <span className="min-w-0 flex-1 truncate">
-                                            {opt}
-                                        </span>
-                                        <Check
-                                            className={cn(
-                                                'ml-auto size-3.5 shrink-0',
-                                                value === opt
-                                                    ? 'opacity-100'
-                                                    : 'opacity-0'
-                                            )}
-                                        />
-                                    </CommandItem>
-                                ))}
+                                <FontOptions
+                                    onPick={opt => {
+                                        onSelect(opt === value ? null : opt)
+                                        setOpen(false)
+                                    }}
+                                    options={options}
+                                    value={value}
+                                />
                             </CommandGroup>
                         </CommandList>
                     </Command>
@@ -122,4 +105,33 @@ export function FontCombobox({
             )}
         </div>
     )
+}
+
+function FontOptions({
+    onPick,
+    options,
+    value,
+}: {
+    onPick: (option: string) => void
+    options: string[]
+    value: null | string
+}) {
+    return options.map(opt => (
+        <CommandItem
+            className="text-xs"
+            key={opt}
+            onSelect={() => {
+                onPick(opt)
+            }}
+            style={{ fontFamily: `${quoteFamily(opt)}, sans-serif` }}
+            value={opt}>
+            <span className="min-w-0 flex-1 truncate">{opt}</span>
+            <Check
+                className={cn(
+                    'ml-auto size-3.5 shrink-0',
+                    value === opt ? 'opacity-100' : 'opacity-0'
+                )}
+            />
+        </CommandItem>
+    ))
 }

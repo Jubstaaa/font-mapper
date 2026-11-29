@@ -121,6 +121,7 @@ src/
 │   ├── popup.tsx                     JSX wiring
 │   ├── popup.hooks.ts                usePopupController owns state + IPC
 │   ├── font-mapping-row.tsx          One mapping row (source → target + controls)
+│   ├── advanced-section.tsx          Collapsible line / letter / word / colour controls
 │   ├── labeled-slider.tsx            Reused by Scale + Line + Letter + Word
 │   ├── use-debounced-commit.ts       Draft value + debounced commit (use-debounce)
 │   ├── advanced-color.tsx            Native color picker with reset
@@ -130,7 +131,9 @@ src/
 │   └── font-combobox.tsx             Searchable combobox (cmdk + Radix Popover)
 ├── options/                          Settings page (Local Font Access + backup)
 │   ├── main.tsx                      Options React entry
-│   ├── options.tsx                   JSX wiring
+│   ├── options.tsx                   Page layout
+│   ├── font-access-card.tsx          One panel per font-access status
+│   ├── backup-card.tsx               Export, import and clear mappings
 │   └── options.hooks.ts              useFontAccess + useBackupActions
 ├── lib/                              Shared by more than one surface
 │   ├── chrome-storage.ts             CRUD over chrome.storage.sync (with local fallback)
