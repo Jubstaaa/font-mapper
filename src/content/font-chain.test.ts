@@ -65,6 +65,31 @@ describe('parseFontFamilyChain', () => {
     })
 })
 
+describe('parseFontFamilyChain edge cases', () => {
+    it('keeps unquoted names that contain function-like syntax', () => {
+        expect(parseFontFamilyChain('foo(bar), baz')).toEqual([
+            'foo(bar)',
+            'baz',
+        ])
+    })
+
+    it('joins an unquoted word and a quoted part into one name', () => {
+        expect(parseFontFamilyChain('Foo "Bar", baz')).toEqual([
+            'Foo Bar',
+            'baz',
+        ])
+    })
+
+    it('keeps a trailing lone backslash inside quotes', () => {
+        expect(parseFontFamilyChain('"Foo\\')).toEqual(['Foo\\'])
+    })
+
+    it('does not blow up on very long runs of quotes and spaces', () => {
+        const input = `${'" '.repeat(20_000)}x`
+        expect(() => parseFontFamilyChain(input)).not.toThrow()
+    })
+})
+
 describe('matchChain', () => {
     const inter: FontMapping = { name: 'Inter' }
     const mono: FontMapping = { name: 'JetBrains Mono' }

@@ -4,13 +4,10 @@ import type {
     FontMapping,
 } from '@/lib/chrome-storage.types'
 
-import {
-    getFamilyVariants,
-    isMappingInstalledLocally,
-} from '@/lib/chrome-fonts'
-import { quoteFamily } from '@/lib/font-family'
+import { isMappingInstalledLocally } from '@/lib/chrome-fonts'
 
 import { matchChain, parseFontFamilyChain } from './font-chain'
+import { overrideDeclarations, resolveLocalName } from './style-overrides'
 
 interface InlineSnapshot {
     priority: string
@@ -37,24 +34,12 @@ let cachedFonts: CachedLocalFont[] = []
 let lookup = new Map<string, FontMapping>()
 
 export function applyToElement(el: HTMLElement): void {
-    const existing = overrides.get(el)
-
-    if (existing) {
-        const stillMapped = lookup.get(existing.sourceKey)
-        if (
-            stillMapped &&
-            targetSignatureFor(stillMapped) === existing.targetSignature
-        ) {
-            return
-        }
-        restoreElement(el)
-    }
+    if (isStillApplied(el)) return
 
     const cs = window.getComputedStyle(el)
-    const family = cs.fontFamily
-    if (!family) return
+    if (!cs.fontFamily) return
 
-    const chain = parseFontFamilyChain(family)
+    const chain = parseFontFamilyChain(cs.fontFamily)
     const match = matchChain(chain, lookup)
     if (!match) return
     if (!isMappingInstalledLocally(match.mapping, cachedFonts)) return
@@ -71,53 +56,18 @@ export function applyToElement(el: HTMLElement): void {
         inlineWordSpacing: snapshotInline(el, 'word-spacing'),
     }
 
-    const m = match.mapping
-    el.style.setProperty(
-        'font-family',
-        quoteFamily(resolveLocalName(m)),
-        'important'
-    )
-
-    if (
-        typeof m.scale === 'number' &&
-        Number.isFinite(m.scale) &&
-        m.scale > 0 &&
-        m.scale !== 1
-    ) {
-        el.style.setProperty(
-            'font-size',
-            `${(originalSizePx * m.scale).toFixed(3)}px`,
-            'important'
-        )
-    }
-    if (
-        typeof m.lineHeight === 'number' &&
-        Number.isFinite(m.lineHeight) &&
-        m.lineHeight > 0
-    ) {
-        el.style.setProperty('line-height', String(m.lineHeight), 'important')
-    }
-    if (
-        typeof m.letterSpacing === 'number' &&
-        Number.isFinite(m.letterSpacing)
-    ) {
-        el.style.setProperty(
-            'letter-spacing',
-            `${m.letterSpacing}em`,
-            'important'
-        )
-    }
-    if (typeof m.wordSpacing === 'number' && Number.isFinite(m.wordSpacing)) {
-        el.style.setProperty('word-spacing', `${m.wordSpacing}em`, 'important')
-    }
-    if (typeof m.color === 'string' && m.color) {
-        el.style.setProperty('color', m.color, 'important')
+    for (const [property, value] of overrideDeclarations(
+        match.mapping,
+        cachedFonts,
+        originalSizePx
+    )) {
+        el.style.setProperty(property, value, 'important')
     }
 
     el.setAttribute(MAPPED_ATTR, match.sourceKey)
     overrides.set(el, {
         sourceKey: match.sourceKey,
-        targetSignature: targetSignatureFor(m),
+        targetSignature: targetSignatureFor(match.mapping),
         ...snapshots,
         originalChain: chain,
         originalComputedSizePx: originalSizePx,
@@ -160,19 +110,18 @@ export function walkAll(): void {
     for (const node of nodes) applyToElement(node)
 }
 
-function resolveLocalName(mapping: FontMapping): string {
-    if (cachedFonts.length && (mapping.bold || mapping.italic)) {
-        const variants = getFamilyVariants(mapping.name, cachedFonts)
-        const target =
-            (mapping.bold && mapping.italic
-                ? variants.boldItalic
-                : undefined) ??
-            (mapping.bold ? variants.bold : undefined) ??
-            (mapping.italic ? variants.italic : undefined) ??
-            variants.regular
-        if (target) return target.postscriptName
+function isStillApplied(el: HTMLElement): boolean {
+    const existing = overrides.get(el)
+    if (!existing) return false
+    const stillMapped = lookup.get(existing.sourceKey)
+    if (
+        stillMapped &&
+        targetSignatureFor(stillMapped) === existing.targetSignature
+    ) {
+        return true
     }
-    return mapping.id || mapping.name
+    restoreElement(el)
+    return false
 }
 
 function restoreElement(el: HTMLElement): void {
@@ -209,7 +158,7 @@ function snapshotInline(el: HTMLElement, prop: string): InlineSnapshot {
 
 function targetSignatureFor(mapping: FontMapping): string {
     return [
-        resolveLocalName(mapping),
+        resolveLocalName(mapping, cachedFonts),
         mapping.scale ?? 1,
         mapping.bold ? 1 : 0,
         mapping.italic ? 1 : 0,
