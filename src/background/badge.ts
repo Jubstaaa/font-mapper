@@ -7,6 +7,7 @@ import {
     loadCachedLocalFonts,
     STORAGE_KEY,
 } from '@/lib/chrome-storage'
+import { logIgnored } from '@/lib/ignore-error'
 import { httpHostname } from '@/lib/page-host'
 
 const BADGE_COLOR = '#242424'
@@ -35,7 +36,7 @@ export function registerBadgeListeners(): void {
         chrome.tabs
             .get(tabId)
             .then(tab => updateBadgeForTab(tabId, tab.url))
-            .catch(() => {})
+            .catch(logIgnored('badge refresh for the activated tab'))
     })
 
     chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {

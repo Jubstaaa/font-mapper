@@ -119,7 +119,11 @@ src/
 ├── popup/                            Browser action UI
 │   ├── main.tsx                      Popup React entry
 │   ├── popup.tsx                     JSX wiring
-│   ├── popup.hooks.ts                usePopupController owns state + IPC
+│   ├── popup.hooks.ts                usePopupController composes the hooks below
+│   ├── use-popup-session.ts          Active tab, cached fonts, used fonts, saved mappings
+│   ├── use-mapping-editor.ts         Edit handlers, debounced persist, apply to tab
+│   ├── use-highlight-port.ts         Hover-highlight port to the content script
+│   ├── mapping-edits.ts              Pure helpers: font index, target change, source list
 │   ├── font-mapping-row.tsx          One mapping row (source → target + controls)
 │   ├── labeled-slider.tsx            Reused by Scale + Line + Letter + Word
 │   ├── use-debounced-commit.ts       Draft value + debounced commit (use-debounce)
@@ -138,6 +142,7 @@ src/
 │   ├── chrome-storage-migration.ts   One-shot local → sync migration
 │   ├── chrome-fonts.ts               Local Font Access enumeration + variant picking
 │   ├── chrome-messaging.ts           Type-safe popup ↔ content messages
+│   ├── ignore-error.ts               logIgnored: logs errors that are deliberately not handled
 │   ├── font-family.ts                CSS font-family quoting + keyword sets
 │   ├── page-host.ts                  Hostname of an http(s) tab URL
 │   └── utils.ts                      shadcn cn helper
