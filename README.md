@@ -111,7 +111,8 @@ src/
 │   └── lifecycle.ts                  onInstalled / onStartup / migration trigger
 ├── content/                          Injected into every page (document_start)
 │   ├── content.ts                    Entry — init + IPC + lifecycle listeners
-│   ├── font-chain.ts                 Pure parsers: parseFontFamilyChain, matchChain
+│   ├── font-chain.ts                 Pure parsers: parseFontFamilyChain (postcss-value-parser), matchChain
+│   ├── style-overrides.ts            Pure: which inline declarations a mapping produces
 │   ├── element-override.ts           Apply / restore inline style per element + state
 │   ├── used-fonts.ts                 collectUsedFonts + element index for highlighting
 │   ├── highlight.ts                  Hover-highlight CSS injection
