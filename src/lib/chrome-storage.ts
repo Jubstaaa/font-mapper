@@ -2,37 +2,15 @@ import type {
     CachedLocalFont,
     ExportPayload,
     FontMap,
-    FontMapping,
     FontMapStore,
 } from './chrome-storage.types'
+
+import { normalizeMappings } from './mapping-schema'
 
 export const STORAGE_KEY = 'fontMapperMappings'
 export const FONT_CACHE_KEY = 'fontMapperLocalFonts'
 const FONT_CACHE_VERSION_KEY = 'fontMapperLocalFontsVersion'
 export const FONT_CACHE_VERSION = 2
-
-export async function loadCachedLocalFonts(): Promise<CachedLocalFont[]> {
-    const result = await chrome.storage.local.get(FONT_CACHE_KEY)
-    const raw = result[FONT_CACHE_KEY]
-    return Array.isArray(raw) ? (raw as CachedLocalFont[]) : []
-}
-
-export async function loadCachedLocalFontsVersion(): Promise<number> {
-    const result = await chrome.storage.local.get(FONT_CACHE_VERSION_KEY)
-    const v = result[FONT_CACHE_VERSION_KEY]
-    return typeof v === 'number' ? v : 0
-}
-
-export async function saveCachedLocalFonts(
-    fonts: CachedLocalFont[]
-): Promise<void> {
-    await chrome.storage.local.set({
-        [FONT_CACHE_KEY]: fonts,
-        [FONT_CACHE_VERSION_KEY]: FONT_CACHE_VERSION,
-    })
-}
-
-const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
 
 export async function clearAllSettings(): Promise<void> {
     await Promise.allSettled([
@@ -90,6 +68,18 @@ export async function loadAllMappings(): Promise<FontMapStore> {
     return normalizeStore(await readRawMappings())
 }
 
+export async function loadCachedLocalFonts(): Promise<CachedLocalFont[]> {
+    const result = await chrome.storage.local.get(FONT_CACHE_KEY)
+    const raw = result[FONT_CACHE_KEY]
+    return Array.isArray(raw) ? (raw as CachedLocalFont[]) : []
+}
+
+export async function loadCachedLocalFontsVersion(): Promise<number> {
+    const result = await chrome.storage.local.get(FONT_CACHE_VERSION_KEY)
+    const v = result[FONT_CACHE_VERSION_KEY]
+    return typeof v === 'number' ? v : 0
+}
+
 export async function loadMappingsForHost(hostname: string): Promise<FontMap> {
     const all = await loadAllMappings()
     return all[hostname] ?? {}
@@ -131,6 +121,15 @@ export function onMappingsChanged(
     }
 }
 
+export async function saveCachedLocalFonts(
+    fonts: CachedLocalFont[]
+): Promise<void> {
+    await chrome.storage.local.set({
+        [FONT_CACHE_KEY]: fonts,
+        [FONT_CACHE_VERSION_KEY]: FONT_CACHE_VERSION,
+    })
+}
+
 export async function saveMappingsForHost(
     hostname: string,
     mappings: FontMap
@@ -143,72 +142,6 @@ export async function saveMappingsForHost(
               )
             : { ...all, [hostname]: mappings }
     await writeRawMappings(next)
-}
-
-function normalizeMappings(raw: unknown): FontMap {
-    if (!raw || typeof raw !== 'object') return {}
-    const out: FontMap = {}
-    for (const [source, value] of Object.entries(
-        raw as Record<string, unknown>
-    )) {
-        if (typeof value === 'string' && value) {
-            out[source] = { name: value }
-        } else if (
-            value &&
-            typeof value === 'object' &&
-            'name' in value &&
-            typeof (value as FontMapping).name === 'string'
-        ) {
-            const v = value as FontMapping
-            const scale =
-                typeof v.scale === 'number' &&
-                Number.isFinite(v.scale) &&
-                v.scale > 0 &&
-                v.scale !== 1
-                    ? v.scale
-                    : undefined
-            const bold = v.bold === true ? true : undefined
-            const italic = v.italic === true ? true : undefined
-            out[source] = {
-                bold,
-                color: normalizeOptionalColor(v.color),
-                id: typeof v.id === 'string' && v.id ? v.id : undefined,
-                italic,
-                letterSpacing: normalizeOptionalNumber(
-                    v.letterSpacing,
-                    -0.5,
-                    1
-                ),
-                lineHeight: normalizeOptionalNumber(v.lineHeight, 0.5, 5),
-                name: v.name,
-                scale,
-                wordSpacing: normalizeOptionalNumber(v.wordSpacing, -0.5, 2),
-            }
-        } else if (
-            value &&
-            typeof value === 'object' &&
-            'font' in value &&
-            typeof value.font === 'string'
-        ) {
-            out[source] = { name: (value as { font: string }).font }
-        }
-    }
-    return out
-}
-
-function normalizeOptionalColor(value: unknown): string | undefined {
-    if (typeof value !== 'string') return undefined
-    return HEX_COLOR_RE.test(value) ? value : undefined
-}
-
-function normalizeOptionalNumber(
-    value: unknown,
-    min: number,
-    max: number
-): number | undefined {
-    if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
-    if (value < min || value > max) return undefined
-    return value
 }
 
 async function readRawMappings(): Promise<unknown> {
