@@ -1,11 +1,22 @@
 import type { ItemResource, PublishResponse } from 'chrome-webstore-upload'
 
+import * as z from 'zod/mini'
+
 export interface PublishEnv {
     accessToken: string
     extensionId: string
     publisherId: string
     zipPath: string
 }
+
+const requiredString = z.string().check(z.minLength(1))
+
+const publishEnvSchema = z.object({
+    ACCESS_TOKEN: requiredString,
+    EXTENSION_ID: requiredString,
+    PUBLISHER_ID: requiredString,
+    ZIP_PATH: requiredString,
+})
 
 const ACCEPTED_PUBLISH_STATES = new Set([
     'PENDING_REVIEW',
@@ -33,18 +44,12 @@ export function assertUploadSucceeded(item: ItemResource): void {
 export function readPublishEnv(
     env: Record<string, string | undefined>
 ): PublishEnv {
-    const { ACCESS_TOKEN, EXTENSION_ID, PUBLISHER_ID, ZIP_PATH } = env
-    if (!ACCESS_TOKEN || !EXTENSION_ID || !PUBLISHER_ID || !ZIP_PATH) {
-        const missing = Object.entries({
-            ACCESS_TOKEN,
-            EXTENSION_ID,
-            PUBLISHER_ID,
-            ZIP_PATH,
-        })
-            .filter(([, value]) => !value)
-            .map(([key]) => key)
+    const result = publishEnvSchema.safeParse(env)
+    if (!result.success) {
+        const missing = result.error.issues.map(issue => issue.path.join('.'))
         throw new Error(`Missing environment variables: ${missing.join(', ')}`)
     }
+    const { ACCESS_TOKEN, EXTENSION_ID, PUBLISHER_ID, ZIP_PATH } = result.data
     return {
         accessToken: ACCESS_TOKEN,
         extensionId: EXTENSION_ID,
