@@ -1,18 +1,12 @@
-import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 
 import type { LocalFontFamilyVariants } from '@/lib/chrome-fonts'
 import type { FontMapping } from '@/lib/chrome-storage.types'
 
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import { quoteFamily } from '@/lib/font-family'
 import { cn } from '@/lib/utils'
 
-import { AdvancedColor } from './advanced-color'
+import { AdvancedSection } from './advanced-section'
 import { FontCombobox } from './font-combobox'
 import { LabeledSlider } from './labeled-slider'
 import { MappingWarning } from './mapping-warning'
@@ -41,21 +35,6 @@ const SCALE_MAX = 2
 const SCALE_STEP = 0.05
 const SCALE_DEFAULT = 1
 
-const LINE_HEIGHT_MIN = 0.8
-const LINE_HEIGHT_MAX = 3
-const LINE_HEIGHT_STEP = 0.05
-const LINE_HEIGHT_DEFAULT = 1.5
-
-const LETTER_SP_MIN = -0.1
-const LETTER_SP_MAX = 0.5
-const LETTER_SP_STEP = 0.01
-const LETTER_SP_DEFAULT = 0
-
-const WORD_SP_MIN = -0.2
-const WORD_SP_MAX = 1
-const WORD_SP_STEP = 0.05
-const WORD_SP_DEFAULT = 0
-
 export function FontMappingRow({
     mapping,
     onChange,
@@ -73,20 +52,12 @@ export function FontMappingRow({
     variants,
 }: FontMappingRowProps) {
     const mapped = mapping?.name ?? null
-    const [advancedOpen, setAdvancedOpen] = useState(false)
-
     const boldActive = mapping?.bold === true
     const italicActive = mapping?.italic === true
     const boldAvailable =
         Boolean(variants?.bold) || Boolean(variants?.boldItalic)
     const italicAvailable =
         Boolean(variants?.italic) || Boolean(variants?.boldItalic)
-
-    const advancedActive =
-        mapping?.lineHeight !== undefined ||
-        mapping?.letterSpacing !== undefined ||
-        mapping?.wordSpacing !== undefined ||
-        mapping?.color !== undefined
 
     const warning = deriveMappingWarning({
         mappedName: mapped,
@@ -143,7 +114,7 @@ export function FontMappingRow({
                 />
             )}
 
-            {mapped && (
+            {mapped && mapping && (
                 <>
                     <LabeledSlider
                         defaultValue={SCALE_DEFAULT}
@@ -156,7 +127,7 @@ export function FontMappingRow({
                         onReset={() => {
                             onScaleChange(SCALE_DEFAULT)
                         }}
-                        persistedValue={mapping?.scale ?? SCALE_DEFAULT}
+                        persistedValue={mapping.scale ?? SCALE_DEFAULT}
                         step={SCALE_STEP}
                     />
                     <StyleToggles
@@ -168,96 +139,14 @@ export function FontMappingRow({
                         mappedName={mapped}
                         onChange={onStyleChange}
                     />
-                    <Collapsible
-                        className="flex flex-col"
-                        onOpenChange={setAdvancedOpen}
-                        open={advancedOpen}>
-                        <CollapsibleTrigger
-                            className={cn(
-                                'flex items-center justify-between gap-2 border-t border-primary/15 px-2.5 py-1.5 text-left text-[10px] font-medium uppercase tracking-wide text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground',
-                                inertClass
-                            )}
-                            inert={inert}>
-                            <span className="flex items-center gap-1.5">
-                                Advanced
-                                {advancedActive && !advancedOpen && (
-                                    <>
-                                        <span className="sr-only">
-                                            {' '}
-                                            (overrides set)
-                                        </span>
-                                        <span
-                                            aria-hidden
-                                            className="size-1.5 rounded-full bg-primary"
-                                        />
-                                    </>
-                                )}
-                            </span>
-                            {advancedOpen ? (
-                                <ChevronUp className="size-3" />
-                            ) : (
-                                <ChevronDown className="size-3" />
-                            )}
-                        </CollapsibleTrigger>
-                        <CollapsibleContent className="flex flex-col">
-                            <LabeledSlider
-                                defaultValue={LINE_HEIGHT_DEFAULT}
-                                formatValue={v => v.toFixed(2)}
-                                inert={inert}
-                                label="Line"
-                                max={LINE_HEIGHT_MAX}
-                                min={LINE_HEIGHT_MIN}
-                                onCommit={onLineHeightChange}
-                                onReset={() => {
-                                    onLineHeightChange(undefined)
-                                }}
-                                persistedValue={
-                                    mapping?.lineHeight ?? LINE_HEIGHT_DEFAULT
-                                }
-                                step={LINE_HEIGHT_STEP}
-                            />
-                            <LabeledSlider
-                                defaultValue={LETTER_SP_DEFAULT}
-                                formatValue={v => `${v.toFixed(2)}em`}
-                                inert={inert}
-                                label="Letter"
-                                max={LETTER_SP_MAX}
-                                min={LETTER_SP_MIN}
-                                onCommit={onLetterSpacingChange}
-                                onReset={() => {
-                                    onLetterSpacingChange(undefined)
-                                }}
-                                persistedValue={
-                                    mapping?.letterSpacing ?? LETTER_SP_DEFAULT
-                                }
-                                step={LETTER_SP_STEP}
-                            />
-                            <LabeledSlider
-                                defaultValue={WORD_SP_DEFAULT}
-                                formatValue={v => `${v.toFixed(2)}em`}
-                                inert={inert}
-                                label="Word"
-                                max={WORD_SP_MAX}
-                                min={WORD_SP_MIN}
-                                onCommit={onWordSpacingChange}
-                                onReset={() => {
-                                    onWordSpacingChange(undefined)
-                                }}
-                                persistedValue={
-                                    mapping?.wordSpacing ?? WORD_SP_DEFAULT
-                                }
-                                step={WORD_SP_STEP}
-                            />
-                            <AdvancedColor
-                                inert={inert}
-                                onCommit={onColorChange}
-                                onReset={() => {
-                                    onColorChange(undefined)
-                                }}
-                                persistedValue={mapping?.color}
-                            />
-                        </CollapsibleContent>
-                    </Collapsible>
+                    <AdvancedSection
+                        inert={inert}
+                        mapping={mapping}
+                        onColorChange={onColorChange}
+                        onLetterSpacingChange={onLetterSpacingChange}
+                        onLineHeightChange={onLineHeightChange}
+                        onWordSpacingChange={onWordSpacingChange}
+                    />
                 </>
             )}
         </li>
