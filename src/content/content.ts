@@ -13,6 +13,7 @@ import {
     loadMappingsForHost,
     onMappingsChanged,
 } from '@/lib/chrome-storage'
+import { logIgnored } from '@/lib/ignore-error'
 
 import {
     hasMappings,
@@ -40,7 +41,9 @@ async function init(): Promise<void> {
         } else {
             scheduleWalk()
         }
-    } catch {}
+    } catch (error) {
+        logIgnored('content script initialisation')(error)
+    }
 }
 
 async function loadFontCache(): Promise<void> {
@@ -73,7 +76,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     setCachedFonts(Array.isArray(next) ? (next as CachedLocalFont[]) : [])
     void loadMappingsForHost(location.hostname)
         .then(apply)
-        .catch(() => {})
+        .catch(logIgnored('mapping reload after a font cache change'))
 })
 
 chrome.runtime.onMessage.addListener(
