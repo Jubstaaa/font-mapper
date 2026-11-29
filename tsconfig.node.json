@@ -13,6 +13,7 @@
     "include": [
         "prettier.config.ts",
         "eslint.config.ts",
+        ".dependency-cruiser.ts",
         "vite.config.ts",
         "vitest.config.ts",
         "manifest.config.ts",
