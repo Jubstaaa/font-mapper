@@ -10,7 +10,7 @@ import type {
 import { normalizeMappings } from './mapping-schema'
 
 export const STORAGE_KEY = 'fontMapperMappings'
-export const HOST_KEY_PREFIX = 'fontMapperHost:'
+const HOST_KEY_PREFIX = 'fontMapperHost:'
 const MAX_HOST_LENGTH = 253
 export const FONT_CACHE_KEY = 'fontMapperLocalFonts'
 const FONT_CACHE_VERSION_KEY = 'fontMapperLocalFontsVersion'
@@ -31,12 +31,6 @@ export async function exportAllSettings(): Promise<ExportPayload> {
         mappings,
         version: 1,
     }
-}
-
-export function hostFromKey(key: string): null | string {
-    return key.startsWith(HOST_KEY_PREFIX)
-        ? key.slice(HOST_KEY_PREFIX.length)
-        : null
 }
 
 export function hostKey(hostname: string): string {
@@ -181,6 +175,12 @@ export async function saveMappingsForHost(
         return
     }
     await writeHosts({ [hostname]: mappings })
+}
+
+function hostFromKey(key: string): null | string {
+    return key.startsWith(HOST_KEY_PREFIX)
+        ? key.slice(HOST_KEY_PREFIX.length)
+        : null
 }
 
 async function listHostKeys(): Promise<string[]> {
