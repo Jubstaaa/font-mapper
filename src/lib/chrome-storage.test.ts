@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import {
+    clearAllSettings,
+    hostKey,
     importAllSettings,
     loadAllMappings,
     loadMappingsForHost,
@@ -10,9 +12,12 @@ import {
     STORAGE_KEY,
 } from './chrome-storage'
 
-async function readArea(area: 'local' | 'sync'): Promise<unknown> {
-    const result = await chrome.storage[area].get(STORAGE_KEY)
-    return result[STORAGE_KEY]
+async function readArea(
+    area: 'local' | 'sync',
+    host: string
+): Promise<unknown> {
+    const result = await chrome.storage[area].get(hostKey(host))
+    return result[hostKey(host)]
 }
 
 describe('normalizeStore', () => {
@@ -160,7 +165,7 @@ describe('normalizeStore', () => {
 })
 
 describe('mapping storage', () => {
-    it('round-trips mappings for a host through chrome.storage.sync', async () => {
+    it('round-trips mappings for a host under its own sync key', async () => {
         await saveMappingsForHost('example.com', {
             helvetica: { color: '#123456', name: 'Inter', scale: 1.2 },
         })
@@ -169,10 +174,8 @@ describe('mapping storage', () => {
             helvetica: { color: '#123456', name: 'Inter', scale: 1.2 },
         })
         expect(await loadMappingsForHost('other.com')).toEqual({})
-        expect(await readArea('sync')).toEqual({
-            'example.com': {
-                helvetica: { color: '#123456', name: 'Inter', scale: 1.2 },
-            },
+        expect(await readArea('sync', 'example.com')).toEqual({
+            helvetica: { color: '#123456', name: 'Inter', scale: 1.2 },
         })
     })
 
@@ -184,11 +187,24 @@ describe('mapping storage', () => {
         expect(await loadAllMappings()).toEqual({
             'b.com': { y: { name: 'Y' } },
         })
+        expect(await readArea('sync', 'a.com')).toBeUndefined()
     })
 
-    it('falls back to legacy local data and normalizes it', async () => {
-        await chrome.storage.local.set({
-            [STORAGE_KEY]: { 'example.com': { helvetica: 'Inter' } },
+    it('does not lose a concurrent save for another host', async () => {
+        await Promise.all([
+            saveMappingsForHost('a.com', { x: { name: 'X' } }),
+            saveMappingsForHost('b.com', { y: { name: 'Y' } }),
+        ])
+
+        expect(await loadAllMappings()).toEqual({
+            'a.com': { x: { name: 'X' } },
+            'b.com': { y: { name: 'Y' } },
+        })
+    })
+
+    it('normalizes legacy shapes stored under a host key', async () => {
+        await chrome.storage.sync.set({
+            [hostKey('example.com')]: { helvetica: 'Inter' },
         })
 
         expect(await loadAllMappings()).toEqual({
@@ -196,62 +212,59 @@ describe('mapping storage', () => {
         })
     })
 
-    it('reads the local copy over sync, because it only exists after a failed sync write', async () => {
-        await chrome.storage.sync.set({
-            [STORAGE_KEY]: { 'stale.com': { a: 'A' } },
-        })
-        await chrome.storage.local.set({
-            [STORAGE_KEY]: { 'fresh.com': { b: 'B' } },
-        })
+    it('reads the local copy over sync for the same host', async () => {
+        await chrome.storage.sync.set({ [hostKey('a.com')]: { a: 'A' } })
+        await chrome.storage.local.set({ [hostKey('a.com')]: { b: 'B' } })
 
+        expect(await loadMappingsForHost('a.com')).toEqual({
+            b: { name: 'B' },
+        })
         expect(await loadAllMappings()).toEqual({
-            'fresh.com': { b: { name: 'B' } },
+            'a.com': { b: { name: 'B' } },
         })
     })
 
     it('clears the local copy once a sync write succeeds', async () => {
-        await chrome.storage.local.set({
-            [STORAGE_KEY]: { 'a.com': { a: 'A' } },
-        })
+        await chrome.storage.local.set({ [hostKey('a.com')]: { a: 'A' } })
 
-        await saveMappingsForHost('b.com', { b: { name: 'B' } })
+        await saveMappingsForHost('a.com', { b: { name: 'B' } })
 
-        expect(await readArea('local')).toBeUndefined()
-        expect(await readArea('sync')).toEqual({
-            'a.com': { a: { name: 'A' } },
-            'b.com': { b: { name: 'B' } },
-        })
+        expect(await readArea('local', 'a.com')).toBeUndefined()
+        expect(await readArea('sync', 'a.com')).toEqual({ b: { name: 'B' } })
     })
 
-    it('keeps edits made after a sync write fails instead of reverting to the stale sync copy', async () => {
-        vi.spyOn(console, 'warn').mockImplementation(() => {})
-        await saveMappingsForHost('example.com', { a: { name: 'Old' } })
-        vi.spyOn(chrome.storage.sync, 'set').mockRejectedValueOnce(
-            new Error('QUOTA_BYTES')
-        )
-
-        await saveMappingsForHost('example.com', { a: { name: 'New' } })
-
-        expect(await loadMappingsForHost('example.com')).toEqual({
-            a: { name: 'New' },
-        })
-        vi.restoreAllMocks()
-    })
-
-    it('writes to local when the sync write fails', async () => {
+    it('keeps only the oversized host on this device when its sync write fails', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        await saveMappingsForHost('small.com', { a: { name: 'A' } })
         vi.spyOn(chrome.storage.sync, 'set').mockRejectedValueOnce(
-            new Error('QUOTA_BYTES')
+            new Error('QUOTA_BYTES_PER_ITEM')
         )
 
-        await saveMappingsForHost('example.com', { a: { name: 'A' } })
+        await saveMappingsForHost('big.com', { a: { name: 'Big' } })
 
         expect(warn).toHaveBeenCalledOnce()
-        expect(await readArea('sync')).toBeUndefined()
-        expect(await readArea('local')).toEqual({
-            'example.com': { a: { name: 'A' } },
+        expect(await readArea('sync', 'big.com')).toBeUndefined()
+        expect(await readArea('local', 'big.com')).toEqual({
+            a: { name: 'Big' },
+        })
+        expect(await readArea('sync', 'small.com')).toEqual({
+            a: { name: 'A' },
+        })
+        expect(await loadAllMappings()).toEqual({
+            'big.com': { a: { name: 'Big' } },
+            'small.com': { a: { name: 'A' } },
         })
         vi.restoreAllMocks()
+    })
+
+    it('clears every host key and the legacy key', async () => {
+        await saveMappingsForHost('a.com', { x: { name: 'X' } })
+        await chrome.storage.local.set({ [STORAGE_KEY]: { 'b.com': {} } })
+
+        await clearAllSettings()
+
+        expect(await loadAllMappings()).toEqual({})
+        expect(await chrome.storage.local.get(STORAGE_KEY)).toEqual({})
     })
 })
 
@@ -293,6 +306,22 @@ describe('importAllSettings', () => {
         })
     })
 
+    it('drops __proto__ and oversized host keys from an import', async () => {
+        const json = `{"mappings":{"__proto__":{"x":"X"},"${'h'.repeat(300)}":{"x":"X"},"ok.com":{"x":"X"}}}`
+
+        const result = await importAllSettings(json)
+
+        expect(result.hostCount).toBe(1)
+        expect(Object.keys(await loadAllMappings())).toEqual(['ok.com'])
+    })
+
+    it('removes hosts that are not in a replace import', async () => {
+        await saveMappingsForHost('old.com', { a: { name: 'A' } })
+        await importAllSettings('{"new.com":{"b":"B"}}')
+
+        expect(Object.keys(await loadAllMappings())).toEqual(['new.com'])
+    })
+
     it('rejects malformed input', async () => {
         await expect(importAllSettings('not json')).rejects.toThrow(SyntaxError)
         await expect(importAllSettings('null')).rejects.toThrow('Invalid JSON')
@@ -308,20 +337,21 @@ describe('onMappingsChanged', () => {
         const unsubscribe = onMappingsChanged(callback)
 
         await Promise.all([
-            chrome.storage.sync.set({ [STORAGE_KEY]: { 'a.com': { x: 'X' } } }),
-            chrome.storage.local.set({
-                [STORAGE_KEY]: { 'b.com': { y: 'Y' } },
-            }),
+            chrome.storage.sync.set({ [hostKey('a.com')]: { x: 'X' } }),
+            chrome.storage.local.set({ [hostKey('b.com')]: { y: 'Y' } }),
             chrome.storage.sync.set({ unrelated: 1 }),
         ])
 
         await vi.waitFor(() => {
             expect(callback).toHaveBeenCalledOnce()
         })
-        expect(callback).toHaveBeenCalledWith({ 'b.com': { y: { name: 'Y' } } })
+        expect(callback).toHaveBeenCalledWith({
+            'a.com': { x: { name: 'X' } },
+            'b.com': { y: { name: 'Y' } },
+        })
 
         unsubscribe()
-        await chrome.storage.sync.set({ [STORAGE_KEY]: {} })
+        await chrome.storage.sync.set({ [hostKey('c.com')]: {} })
         await new Promise(resolve => setTimeout(resolve, 0))
         expect(callback).toHaveBeenCalledOnce()
     })

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { STORAGE_KEY } from '@/lib/chrome-storage'
+import { hostKey } from '@/lib/chrome-storage'
 
 import { Options } from './options'
 
@@ -10,7 +10,7 @@ afterEach(cleanup)
 describe('Options — clear all mappings', () => {
     it('asks for confirmation in a dialog and clears only after confirming', async () => {
         await chrome.storage.sync.set({
-            [STORAGE_KEY]: { 'a.com': { x: { name: 'X' } } },
+            [hostKey('a.com')]: { x: { name: 'X' } },
         })
         render(<Options />)
 
@@ -26,13 +26,13 @@ describe('Options — clear all mappings', () => {
             'All mappings cleared.'
         )
         expect(
-            (await chrome.storage.sync.get(STORAGE_KEY))[STORAGE_KEY]
+            (await chrome.storage.sync.get(hostKey('a.com')))[hostKey('a.com')]
         ).toBeUndefined()
     })
 
     it('keeps mappings when the dialog is cancelled', async () => {
         await chrome.storage.sync.set({
-            [STORAGE_KEY]: { 'a.com': { x: { name: 'X' } } },
+            [hostKey('a.com')]: { x: { name: 'X' } },
         })
         render(<Options />)
 
@@ -43,7 +43,7 @@ describe('Options — clear all mappings', () => {
 
         expect(screen.queryByRole('alertdialog')).toBeNull()
         expect(
-            (await chrome.storage.sync.get(STORAGE_KEY))[STORAGE_KEY]
+            (await chrome.storage.sync.get(hostKey('a.com')))[hostKey('a.com')]
         ).toBeDefined()
     })
 })

@@ -3,9 +3,9 @@ import type { CachedLocalFont, FontMapStore } from '@/lib/chrome-storage.types'
 import { isMappingInstalledLocally } from '@/lib/chrome-fonts'
 import {
     FONT_CACHE_KEY,
+    isMappingsKey,
     loadAllMappings,
     loadCachedLocalFonts,
-    STORAGE_KEY,
 } from '@/lib/chrome-storage'
 import { logIgnored } from '@/lib/ignore-error'
 import { httpHostname } from '@/lib/page-host'
@@ -51,7 +51,11 @@ export function registerBadgeListeners(): void {
 
     chrome.storage.onChanged.addListener((changes, area) => {
         if (area !== 'sync' && area !== 'local') return
-        if (!(STORAGE_KEY in changes) && !(FONT_CACHE_KEY in changes)) return
+        if (
+            !Object.keys(changes).some(isMappingsKey) &&
+            !(FONT_CACHE_KEY in changes)
+        )
+            return
         void refreshAllBadges()
     })
 }

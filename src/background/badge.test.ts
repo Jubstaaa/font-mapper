@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { FONT_CACHE_KEY, STORAGE_KEY } from '@/lib/chrome-storage'
+import { FONT_CACHE_KEY, hostKey } from '@/lib/chrome-storage'
 
 import { refreshAllBadges } from './badge'
 
@@ -14,12 +14,10 @@ const inter = {
 async function seed(): Promise<number[]> {
     await chrome.storage.local.set({ [FONT_CACHE_KEY]: [inter] })
     await chrome.storage.sync.set({
-        [STORAGE_KEY]: {
-            'a.com': {
-                arial: { name: 'Inter' },
-                georgia: { name: 'Gone' },
-                helvetica: { name: 'Inter' },
-            },
+        [hostKey('a.com')]: {
+            arial: { name: 'Inter' },
+            georgia: { name: 'Gone' },
+            helvetica: { name: 'Inter' },
         },
     })
     const urls = [

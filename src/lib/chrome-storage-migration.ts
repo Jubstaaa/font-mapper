@@ -1,22 +1,43 @@
 import type { FontMapStore } from './chrome-storage.types'
 
-import { normalizeStore, STORAGE_KEY } from './chrome-storage'
+import { hostKey, normalizeStore, STORAGE_KEY } from './chrome-storage'
 
 export async function migrateMappingsToSync(): Promise<void> {
-    const local = (await chrome.storage.local.get(STORAGE_KEY))[STORAGE_KEY]
-    if (!local || typeof local !== 'object') return
-    const sync = (await chrome.storage.sync.get(STORAGE_KEY))[STORAGE_KEY]
-    const merged: FontMapStore = normalizeStore({
-        ...(sync as Record<string, unknown> | undefined),
-        ...(local as Record<string, unknown>),
-    })
+    const [sync, local] = await Promise.all([
+        readLegacy('sync'),
+        readLegacy('local'),
+    ])
+    if (!Object.keys(sync).length && !Object.keys(local).length) {
+        await removeLegacy()
+        return
+    }
+    const merged: FontMapStore = normalizeStore({ ...sync, ...local })
+    const items = Object.fromEntries(
+        Object.entries(merged).map(([host, map]) => [hostKey(host), map])
+    )
     try {
-        await chrome.storage.sync.set({ [STORAGE_KEY]: merged })
-        await chrome.storage.local.remove(STORAGE_KEY)
+        await chrome.storage.sync.set(items)
+        await removeLegacy()
     } catch (err) {
         console.warn(
-            'FontMapper: sync migration failed, keeping local copy',
+            'FontMapper: migration to per-site storage failed, keeping the old copy',
             err
         )
     }
+}
+
+async function readLegacy(
+    area: 'local' | 'sync'
+): Promise<Record<string, unknown>> {
+    const value = (await chrome.storage[area].get(STORAGE_KEY))[STORAGE_KEY]
+    return value && typeof value === 'object'
+        ? (value as Record<string, unknown>)
+        : {}
+}
+
+async function removeLegacy(): Promise<void> {
+    await Promise.all([
+        chrome.storage.sync.remove(STORAGE_KEY),
+        chrome.storage.local.remove(STORAGE_KEY),
+    ])
 }

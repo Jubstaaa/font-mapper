@@ -1,27 +1,31 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { STORAGE_KEY } from './chrome-storage'
+import { hostKey, loadAllMappings, STORAGE_KEY } from './chrome-storage'
 import { migrateMappingsToSync } from './chrome-storage-migration'
 
-async function readArea(area: 'local' | 'sync'): Promise<unknown> {
+async function readLegacy(area: 'local' | 'sync'): Promise<unknown> {
     return (await chrome.storage[area].get(STORAGE_KEY))[STORAGE_KEY]
 }
 
 describe('migrateMappingsToSync', () => {
-    it('moves legacy local mappings into sync and clears local', async () => {
-        await chrome.storage.local.set({
-            [STORAGE_KEY]: { 'a.com': { x: 'X' } },
+    it('splits the legacy single-key store into per-host sync keys', async () => {
+        await chrome.storage.sync.set({
+            [STORAGE_KEY]: { 'a.com': { x: 'X' }, 'b.com': { y: 'Y' } },
         })
 
         await migrateMappingsToSync()
 
-        expect(await readArea('sync')).toEqual({
-            'a.com': { x: { name: 'X' } },
+        expect(await chrome.storage.sync.get(hostKey('a.com'))).toEqual({
+            [hostKey('a.com')]: { x: { name: 'X' } },
         })
-        expect(await readArea('local')).toBeUndefined()
+        expect(await loadAllMappings()).toEqual({
+            'a.com': { x: { name: 'X' } },
+            'b.com': { y: { name: 'Y' } },
+        })
+        expect(await readLegacy('sync')).toBeUndefined()
     })
 
-    it('lets the local copy win per host, since it is newer than what sync holds', async () => {
+    it('lets the legacy local copy win per host and clears it', async () => {
         await chrome.storage.sync.set({
             [STORAGE_KEY]: { 'a.com': { x: 'Old' }, 'b.com': { y: 'Y' } },
         })
@@ -31,13 +35,14 @@ describe('migrateMappingsToSync', () => {
 
         await migrateMappingsToSync()
 
-        expect(await readArea('sync')).toEqual({
+        expect(await loadAllMappings()).toEqual({
             'a.com': { x: { name: 'New' } },
             'b.com': { y: { name: 'Y' } },
         })
+        expect(await readLegacy('local')).toBeUndefined()
     })
 
-    it('keeps the local copy when the sync write fails', async () => {
+    it('keeps the legacy copy when the sync write fails', async () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {})
         vi.spyOn(chrome.storage.sync, 'set').mockRejectedValueOnce(
             new Error('QUOTA_BYTES')
@@ -48,17 +53,17 @@ describe('migrateMappingsToSync', () => {
 
         await migrateMappingsToSync()
 
-        expect(await readArea('local')).toEqual({ 'a.com': { x: 'X' } })
+        expect(await readLegacy('local')).toEqual({ 'a.com': { x: 'X' } })
         vi.restoreAllMocks()
     })
 
-    it('does nothing without a local copy', async () => {
-        await chrome.storage.sync.set({
-            [STORAGE_KEY]: { 'a.com': { x: 'X' } },
-        })
+    it('leaves per-host data alone when there is no legacy copy', async () => {
+        await chrome.storage.sync.set({ [hostKey('a.com')]: { x: 'X' } })
 
         await migrateMappingsToSync()
 
-        expect(await readArea('sync')).toEqual({ 'a.com': { x: 'X' } })
+        expect(await loadAllMappings()).toEqual({
+            'a.com': { x: { name: 'X' } },
+        })
     })
 })
