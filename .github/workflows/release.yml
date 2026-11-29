@@ -5,19 +5,23 @@ on:
         tags:
             - 'v*'
 
-permissions:
-    contents: write
+permissions: {}
 
 jobs:
     release:
         runs-on: ubuntu-latest
         timeout-minutes: 15
+        permissions:
+            contents: write
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
             - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
               with:
                   bun-version-file: package.json
+                  no-cache: true
 
             - name: Install dependencies
               run: bun install --frozen-lockfile
@@ -43,11 +47,13 @@ jobs:
               run: bun run build
 
             - name: Package
+              env:
+                  TAG: ${{ github.ref_name }}
               run: |
                   cd dist
-                  zip -r ../font-mapper-${{ github.ref_name }}.zip . -x "*.DS_Store"
+                  zip -r "../font-mapper-$TAG.zip" . -x "*.DS_Store"
                   cd ..
-                  ls -lh font-mapper-${{ github.ref_name }}.zip
+                  ls -lh "font-mapper-$TAG.zip"
 
             - name: Keep package for the store
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -81,6 +87,7 @@ jobs:
             - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
               with:
                   bun-version-file: package.json
+                  no-cache: true
 
             - name: Install dependencies
               run: bun install --frozen-lockfile

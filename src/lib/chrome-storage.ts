@@ -32,7 +32,7 @@ export async function saveCachedLocalFonts(
     })
 }
 
-const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
+const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i
 
 export async function clearAllSettings(): Promise<void> {
     await Promise.allSettled([
