@@ -29,7 +29,7 @@ const RESERVED_FAMILY_NAMES = new Set([...CSS_WIDE_KEYWORDS, 'default'])
 export function quoteFamily(name: string): string {
     const lower = name.toLowerCase()
     if (
-        /^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(name) &&
+        /^[a-z_][\w-]*$/i.test(name) &&
         !GENERIC_KEYWORDS.has(lower) &&
         !RESERVED_FAMILY_NAMES.has(lower)
     ) {

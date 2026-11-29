@@ -1,3 +1,5 @@
+import valueParser from 'postcss-value-parser'
+
 import type { FontMapping } from '@/lib/chrome-storage.types'
 
 import { CSS_WIDE_KEYWORDS } from '@/lib/font-family'
@@ -23,32 +25,23 @@ export function matchChain(
 export function parseFontFamilyChain(value: string): string[] {
     const parts: string[] = []
     let buf = ''
-    let quote: null | string = null
-    for (let i = 0; i < value.length; i++) {
-        const ch = value[i]
-        if (quote) {
-            if (ch === '\\' && i + 1 < value.length) {
-                buf += value[i + 1] ?? ''
-                i++
-            } else if (ch === quote) {
-                quote = null
-            } else {
-                buf += ch ?? ''
-            }
-        } else if (ch === '"' || ch === "'") {
-            quote = ch
-        } else if (ch === ',') {
-            const t = buf.trim()
-            if (t) parts.push(t)
-            buf = ''
-        } else if (ch !== undefined && /\s/.test(ch)) {
+    const flush = () => {
+        const name = buf.trim()
+        if (name) parts.push(name)
+        buf = ''
+    }
+    for (const node of valueParser(value).nodes) {
+        if (node.type === 'div' && node.value === ',') {
+            flush()
+        } else if (node.type === 'space') {
             if (!buf.endsWith(' ')) buf += ' '
+        } else if (node.type === 'string') {
+            buf += node.value.replaceAll(/\\(.)/gs, '$1')
         } else {
-            buf += ch ?? ''
+            buf += valueParser.stringify(node)
         }
     }
-    const tail = buf.trim()
-    if (tail) parts.push(tail)
+    flush()
     return parts
 }
 

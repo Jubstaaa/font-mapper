@@ -13,9 +13,9 @@ import {
     saveCachedLocalFonts,
 } from '@/lib/chrome-storage'
 
-type BackupMessage = null | { text: string; tone: 'err' | 'ok' }
+export type BackupMessage = null | { text: string; tone: 'err' | 'ok' }
 
-type FontAccessStatus =
+export type FontAccessStatus =
     | 'checking'
     | 'denied'
     | 'granted'

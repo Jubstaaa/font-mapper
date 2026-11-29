@@ -40,24 +40,17 @@ export function getFamilyVariants(
         return { bold: null, boldItalic: null, italic: null, regular: null }
     }
 
-    let regular: LocalFont | null = null
-    let bold: LocalFont | null = null
-    let italic: LocalFont | null = null
-    let boldItalic: LocalFont | null = null
-
-    for (const f of matches) {
-        const bold_ = isBoldStyle(f.style)
-        const italic_ = isItalicStyle(f.style)
-        if (bold_ && italic_) {
-            boldItalic ??= f
-        } else if (bold_) {
-            bold ??= f
-        } else if (italic_) {
-            italic ??= f
-        } else if (isRegularStyle(f.style)) {
-            regular ??= f
-        }
+    const found: LocalFontFamilyVariants = {
+        bold: null,
+        boldItalic: null,
+        italic: null,
+        regular: null,
     }
+    for (const font of matches) {
+        const slot = variantSlot(font.style)
+        if (slot) found[slot] ??= font
+    }
+    let { regular } = found
 
     if (!regular) {
         const sorted = [...matches].sort(
@@ -66,7 +59,7 @@ export function getFamilyVariants(
         regular = sorted[0] ?? null
     }
 
-    return { bold, boldItalic, italic, regular }
+    return { ...found, regular }
 }
 
 export function isLocalFontsApiAvailable(): boolean {
@@ -139,4 +132,13 @@ function variantPriority(style: string): number {
     if (s === 'medium') return 2
     if (s === 'light') return 3
     return 9
+}
+
+function variantSlot(style: string): keyof LocalFontFamilyVariants | null {
+    const bold = isBoldStyle(style)
+    const italic = isItalicStyle(style)
+    if (bold && italic) return 'boldItalic'
+    if (bold) return 'bold'
+    if (italic) return 'italic'
+    return isRegularStyle(style) ? 'regular' : null
 }

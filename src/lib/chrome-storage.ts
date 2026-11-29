@@ -1,3 +1,5 @@
+import { logIgnored } from '@/lib/ignore-error'
+
 import type {
     CachedLocalFont,
     ExportPayload,
@@ -112,7 +114,7 @@ export function onMappingsChanged(
             pending = false
             loadAllMappings()
                 .then(callback)
-                .catch(() => {})
+                .catch(logIgnored('mapping reload after a storage change'))
         })
     }
     chrome.storage.onChanged.addListener(listener)
@@ -154,7 +156,9 @@ async function readRawMappings(): Promise<unknown> {
 async function writeRawMappings(store: FontMapStore): Promise<void> {
     try {
         await chrome.storage.sync.set({ [STORAGE_KEY]: store })
-        await chrome.storage.local.remove(STORAGE_KEY).catch(() => {})
+        await chrome.storage.local
+            .remove(STORAGE_KEY)
+            .catch(logIgnored('local copy removal'))
     } catch (err) {
         console.warn(
             'FontMapper: sync write failed, falling back to local',
