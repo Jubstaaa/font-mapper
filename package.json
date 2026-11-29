@@ -38,7 +38,7 @@
     },
     "devDependencies": {
         "@crxjs/vite-plugin": "^3.0.0",
-        "@jubstaa/config": "^3.7.0",
+        "@jubstaa/config": "^3.8.0",
         "@tailwindcss/vite": "^4.3.5",
         "@testing-library/react": "^16.3.3",
         "@types/chrome": "^0.3.7",
