@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.6](https://github.com/Jubstaaa/font-mapper/compare/v0.9.5...v0.9.6) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update cross-spawn to 7.1 for GHSA-ghv9-86vm-4v8m ([#79](https://github.com/Jubstaaa/font-mapper/issues/79)) ([5182b0c](https://github.com/Jubstaaa/font-mapper/commit/5182b0ce4f766b13c7b79ed3d2d12d0b3a7847e1))
+
 ## [0.9.5](https://github.com/Jubstaaa/font-mapper/compare/v0.9.4...v0.9.5) (2026-11-29)
 
 
