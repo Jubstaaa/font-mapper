@@ -1,7 +1,7 @@
 {
     "minTokens": 60,
     "threshold": 3,
-    "path": ["src", "scripts"],
+    "path": ["src"],
     "gitignore": true,
     "reporters": ["console"]
 }

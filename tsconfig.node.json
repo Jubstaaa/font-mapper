@@ -17,7 +17,6 @@
         "vite.config.ts",
         "vitest.config.ts",
         "manifest.config.ts",
-        "manifest.config.test.ts",
-        "scripts"
+        "manifest.config.test.ts"
     ]
 }
