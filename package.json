@@ -11,7 +11,7 @@
     "scripts": {
         "audit": "bun audit --audit-level=high",
         "build": "tsc -b && vite build",
-        "depcruise": "depcruise src scripts --config .dependency-cruiser.ts",
+        "depcruise": "depcruise src --config .dependency-cruiser.ts",
         "dev": "vite",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
@@ -48,7 +48,6 @@
         "@typescript/native": "npm:typescript@^7.0.2",
         "@vitejs/plugin-react": "^6.3.0",
         "@webext-core/fake-browser": "^2.0.1",
-        "chrome-webstore-upload": "^6.0.1",
         "dependency-cruiser": "^18.8.0",
         "eslint": "^10.15.0",
         "eslint-plugin-react-hooks": "^7.1.1",

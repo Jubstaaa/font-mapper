@@ -156,7 +156,6 @@ src/
 
 public/                               Manifest icons (16/32/48/128)
 store/                                Chrome Web Store assets (icon, screenshots)
-scripts/                              Release tooling: Chrome Web Store upload + publish (run by release.yml)
 ```
 
 ## Privacy
