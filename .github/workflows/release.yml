@@ -85,7 +85,7 @@ jobs:
               with:
                   name: extension-zip
 
-            - uses: Jubstaaa/deploy-actions/chrome-web-store@7db1778f94f7dda4ab76f8658bf06bb2e312a51f # v4.4.0
+            - uses: Jubstaaa/deploy-actions/chrome-web-store@b08c4e0c6048d84ddbcaeb77a37097b3a4874bae # v4.7.0
               with:
                   zip: font-mapper-${{ github.ref_name }}.zip
                   extension-id: ${{ vars.CWS_EXTENSION_ID }}
