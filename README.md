@@ -37,20 +37,20 @@ The content script runs at `document_start`, reads each element's computed `font
 
 ## Getting started
 
+Requires Docker only.
+
 ```bash
-bun install
-bun run build
+docker compose up --watch
 ```
 
-Open `chrome://extensions`, turn on Developer mode, choose Load unpacked and select `dist/`. It works in any Chromium browser.
+This installs the dependencies inside the container and runs `vite build --watch`, which writes the extension to `dist/` on the host and rebuilds it on every save. Open `chrome://extensions`, turn on Developer mode, choose Load unpacked and select `dist/`; after a rebuild, press the reload button on the extension's card. It works in any Chromium browser. Loading the extension is the one step that stays on the host, because the browser runs there.
 
 ## Development
 
+The first `docker compose up --watch` also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+
 ```bash
-bun run dev
-bun run lint
-bun run typecheck
-bun run test
+docker compose run --rm dev bun run verify
 ```
 
 `typescript` is aliased to `@typescript/typescript6` because typescript-eslint still needs the TypeScript 6 compiler API; `tsc` itself comes from `@typescript/native` (TypeScript 7).
