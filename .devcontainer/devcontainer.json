@@ -1,0 +1,6 @@
+{
+    "name": "font-mapper",
+    "dockerComposeFile": "../compose.yaml",
+    "service": "dev",
+    "workspaceFolder": "/app"
+}
