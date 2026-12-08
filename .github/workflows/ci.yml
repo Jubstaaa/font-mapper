@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@b08c4e0c6048d84ddbcaeb77a37097b3a4874bae # v4.7.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@e36bf09109fff85c36fce6cb92fadce51d5adacc # v4.8.0
         with:
             node-version-file: .node-version
 
