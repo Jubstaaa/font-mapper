@@ -42,7 +42,7 @@ describe('migrateMappingsToSync', () => {
         expect(await readLegacy('local')).toBeUndefined()
     })
 
-    it('keeps the legacy copy when the sync write fails', async () => {
+    it('keeps sites on this device when sync is full, so the mappings survive', async () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {})
         vi.spyOn(chrome.storage.sync, 'set').mockRejectedValueOnce(
             new Error('QUOTA_BYTES')
@@ -50,6 +50,27 @@ describe('migrateMappingsToSync', () => {
         await chrome.storage.local.set({
             [STORAGE_KEY]: { 'a.com': { x: 'X' } },
         })
+
+        await migrateMappingsToSync()
+
+        expect(await loadAllMappings()).toEqual({
+            'a.com': { x: { name: 'X' } },
+        })
+        expect(await readLegacy('local')).toBeUndefined()
+        vi.restoreAllMocks()
+    })
+
+    it('keeps the legacy copy when neither storage area accepts the write', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+        vi.spyOn(chrome.storage.sync, 'set').mockRejectedValueOnce(
+            new Error('QUOTA_BYTES')
+        )
+        await chrome.storage.local.set({
+            [STORAGE_KEY]: { 'a.com': { x: 'X' } },
+        })
+        vi.spyOn(chrome.storage.local, 'set').mockRejectedValueOnce(
+            new Error('QUOTA_BYTES')
+        )
 
         await migrateMappingsToSync()
 
