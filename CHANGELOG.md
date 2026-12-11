@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/Jubstaaa/font-mapper/compare/v0.9.6...v0.10.0) (2026-12-11)
+
+
+### Features
+
+* run local development in Docker ([#105](https://github.com/Jubstaaa/font-mapper/issues/105)) ([30b4dbf](https://github.com/Jubstaaa/font-mapper/commit/30b4dbf642d4c942743966328b66df7aad3ff62f))
+
+
+### Bug Fixes
+
+* migrate a large mapping store instead of losing it on every start ([#116](https://github.com/Jubstaaa/font-mapper/issues/116)) ([9014628](https://github.com/Jubstaaa/font-mapper/commit/9014628ae12848c3c2ee3731bd0432befcd58601))
+
 ## [0.9.6](https://github.com/Jubstaaa/font-mapper/compare/v0.9.5...v0.9.6) (2026-12-05)
 
 
