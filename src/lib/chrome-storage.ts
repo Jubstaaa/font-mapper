@@ -177,6 +177,24 @@ export async function saveMappingsForHost(
     await writeHosts({ [hostname]: mappings })
 }
 
+export async function writeHosts(store: FontMapStore): Promise<void> {
+    const items = Object.fromEntries(
+        Object.entries(store).map(([host, map]) => [hostKey(host), map])
+    )
+    try {
+        await chrome.storage.sync.set(items)
+        await chrome.storage.local
+            .remove(Object.keys(items))
+            .catch(logIgnored('local copy removal'))
+    } catch (err) {
+        console.warn(
+            'FontMapper: sync write failed (per-item limit is 8 KB), keeping these sites on this device only',
+            err
+        )
+        await chrome.storage.local.set(items)
+    }
+}
+
 function hostFromKey(key: string): null | string {
     return key.startsWith(HOST_KEY_PREFIX)
         ? key.slice(HOST_KEY_PREFIX.length)
@@ -204,23 +222,5 @@ async function replaceAllMappings(store: FontMapStore): Promise<void> {
             chrome.storage.sync.remove(stale),
             chrome.storage.local.remove(stale),
         ])
-    }
-}
-
-async function writeHosts(store: FontMapStore): Promise<void> {
-    const items = Object.fromEntries(
-        Object.entries(store).map(([host, map]) => [hostKey(host), map])
-    )
-    try {
-        await chrome.storage.sync.set(items)
-        await chrome.storage.local
-            .remove(Object.keys(items))
-            .catch(logIgnored('local copy removal'))
-    } catch (err) {
-        console.warn(
-            'FontMapper: sync write failed (per-item limit is 8 KB), keeping these sites on this device only',
-            err
-        )
-        await chrome.storage.local.set(items)
     }
 }

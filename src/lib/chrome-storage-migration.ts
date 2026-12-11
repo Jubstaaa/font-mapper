@@ -1,6 +1,6 @@
 import type { FontMapStore } from './chrome-storage.types'
 
-import { hostKey, normalizeStore, STORAGE_KEY } from './chrome-storage'
+import { normalizeStore, STORAGE_KEY, writeHosts } from './chrome-storage'
 
 export async function migrateMappingsToSync(): Promise<void> {
     const [sync, local] = await Promise.all([
@@ -12,11 +12,10 @@ export async function migrateMappingsToSync(): Promise<void> {
         return
     }
     const merged: FontMapStore = normalizeStore({ ...sync, ...local })
-    const items = Object.fromEntries(
-        Object.entries(merged).map(([host, map]) => [hostKey(host), map])
-    )
     try {
-        await chrome.storage.sync.set(items)
+        // writeHosts keeps sites that do not fit in sync on this device, so a
+        // large store migrates instead of failing again on every start.
+        await writeHosts(merged)
         await removeLegacy()
     } catch (err) {
         console.warn(
