@@ -47,7 +47,17 @@ const storedMapping = z.union([
     legacyFontMapping,
 ])
 
+export const cachedLocalFontsSchema = z.array(
+    z.object({
+        family: z.string(),
+        fullName: z.string(),
+        postscriptName: z.string(),
+        style: z.string(),
+    })
+)
+
 export type FontMapping = z.infer<typeof currentMapping>
+export type LocalFont = z.infer<typeof cachedLocalFontsSchema>[number]
 
 export function normalizeMappings(raw: unknown): Record<string, FontMapping> {
     if (!raw || typeof raw !== 'object') return {}

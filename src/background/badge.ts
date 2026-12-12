@@ -1,4 +1,4 @@
-import type { CachedLocalFont, FontMapStore } from '@/lib/chrome-storage.types'
+import type { FontMapStore, LocalFont } from '@/lib/chrome-storage.types'
 
 import { isMappingInstalledLocally } from '@/lib/chrome-fonts'
 import {
@@ -63,7 +63,7 @@ export function registerBadgeListeners(): void {
 function badgeTextFor(
     url: string | undefined,
     store: FontMapStore,
-    fonts: CachedLocalFont[]
+    fonts: LocalFont[]
 ): string {
     const hostname = httpHostname(url)
     if (!hostname) return ''

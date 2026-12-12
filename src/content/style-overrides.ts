@@ -1,4 +1,4 @@
-import type { CachedLocalFont, FontMapping } from '@/lib/chrome-storage.types'
+import type { FontMapping, LocalFont } from '@/lib/chrome-storage.types'
 
 import { getFamilyVariants } from '@/lib/chrome-fonts'
 import { quoteFamily } from '@/lib/font-family'
@@ -10,7 +10,7 @@ const isFiniteNumber = (value: unknown): value is number =>
 
 export function overrideDeclarations(
     mapping: FontMapping,
-    fonts: CachedLocalFont[],
+    fonts: LocalFont[],
     originalSizePx: number
 ): StyleDeclaration[] {
     const declarations: StyleDeclaration[] = [
@@ -43,7 +43,7 @@ export function overrideDeclarations(
 
 export function resolveLocalName(
     mapping: FontMapping,
-    fonts: CachedLocalFont[]
+    fonts: LocalFont[]
 ): string {
     if (fonts.length && (mapping.bold || mapping.italic)) {
         const target = pickVariant(

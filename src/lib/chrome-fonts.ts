@@ -1,22 +1,8 @@
-import type { FontMapping } from './chrome-storage.types'
-
-export interface LocalFont {
-    family: string
-    fullName: string
-    postscriptName: string
-    style: string
-}
-
-interface FontData {
-    family: string
-    fullName: string
-    postscriptName: string
-    style: string
-}
+import type { FontMapping, LocalFont } from './chrome-storage.types'
 
 declare global {
     interface Window {
-        queryLocalFonts?: () => Promise<FontData[]>
+        queryLocalFonts?: () => Promise<LocalFont[]>
     }
 }
 

@@ -1,4 +1,4 @@
-import type { CachedLocalFont, FontMap } from '@/lib/chrome-storage.types'
+import type { FontMap } from '@/lib/chrome-storage.types'
 
 import {
     type ApplyMappingsResponse,
@@ -12,6 +12,7 @@ import {
     loadCachedLocalFonts,
     loadMappingsForHost,
     onMappingsChanged,
+    parseCachedLocalFonts,
 } from '@/lib/chrome-storage'
 import { logIgnored } from '@/lib/ignore-error'
 
@@ -72,8 +73,7 @@ onMappingsChanged(store => {
 
 chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes[FONT_CACHE_KEY]) return
-    const next = changes[FONT_CACHE_KEY].newValue
-    setCachedFonts(Array.isArray(next) ? (next as CachedLocalFont[]) : [])
+    setCachedFonts(parseCachedLocalFonts(changes[FONT_CACHE_KEY].newValue))
     void loadMappingsForHost(location.hostname)
         .then(apply)
         .catch(logIgnored('mapping reload after a font cache change'))

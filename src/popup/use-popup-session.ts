@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { LocalFont } from '@/lib/chrome-fonts'
+import type { LocalFont } from '@/lib/chrome-storage.types'
 import type { FontMap } from '@/lib/chrome-storage.types'
 
 import { type GetUsedFontsResponse, sendToTab } from '@/lib/chrome-messaging'
