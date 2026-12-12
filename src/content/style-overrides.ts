@@ -10,11 +10,11 @@ const isFiniteNumber = (value: unknown): value is number =>
 
 export function overrideDeclarations(
     mapping: FontMapping,
-    fonts: LocalFont[],
+    localName: string,
     originalSizePx: number
 ): StyleDeclaration[] {
     const declarations: StyleDeclaration[] = [
-        ['font-family', quoteFamily(resolveLocalName(mapping, fonts))],
+        ['font-family', quoteFamily(localName)],
     ]
     if (
         isFiniteNumber(mapping.scale) &&

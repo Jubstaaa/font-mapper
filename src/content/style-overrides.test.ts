@@ -72,14 +72,14 @@ describe('resolveLocalName', () => {
 
 describe('overrideDeclarations', () => {
     it('always sets the quoted family and nothing else for a bare mapping', () => {
-        expect(overrideDeclarations({ name: 'Inter' }, [], 16)).toEqual([
+        expect(overrideDeclarations({ name: 'Inter' }, 'Inter', 16)).toEqual([
             ['font-family', 'Inter'],
         ])
     })
 
     it('scales the font size from the original size, to 3 decimals', () => {
         expect(
-            overrideDeclarations({ name: 'Inter', scale: 1.1 }, [], 15)
+            overrideDeclarations({ name: 'Inter', scale: 1.1 }, 'Inter', 15)
         ).toContainEqual(['font-size', '16.500px'])
     })
 
@@ -92,7 +92,7 @@ describe('overrideDeclarations', () => {
                     scale: 1,
                     wordSpacing: Number.NaN,
                 },
-                [],
+                'Inter',
                 16
             )
         ).toEqual([['font-family', 'Inter']])
@@ -108,7 +108,7 @@ describe('overrideDeclarations', () => {
                     name: 'Inter',
                     wordSpacing: -0.25,
                 },
-                [],
+                'Inter',
                 16
             )
         ).toEqual([

@@ -1,18 +1,16 @@
 import valueParser from 'postcss-value-parser'
 
-import type { FontMapping } from '@/lib/chrome-storage.types'
-
 import { CSS_WIDE_KEYWORDS } from '@/lib/font-family'
 
-export interface ChainMatch {
-    mapping: FontMapping
+export interface ChainMatch<T> {
+    mapping: T
     sourceKey: string
 }
 
-export function matchChain(
+export function matchChain<T>(
     chain: string[],
-    lookup: Map<string, FontMapping>
-): ChainMatch | null {
+    lookup: Map<string, T>
+): ChainMatch<T> | null {
     for (const font of chain) {
         const key = font.toLowerCase()
         if (CSS_WIDE_KEYWORDS.has(key)) continue

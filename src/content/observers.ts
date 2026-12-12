@@ -1,7 +1,7 @@
 import { debounce } from 'es-toolkit/function'
 
 import {
-    applyToElement,
+    applyToElements,
     clearAllOverrides,
     hasMappings,
     walkAll,
@@ -35,13 +35,11 @@ function flushPending(): void {
         pendingNew.clear()
         return
     }
-    for (const el of pendingNew) {
-        if (!el.isConnected) continue
-        applyToElement(el)
-        const descendants = el.querySelectorAll<HTMLElement>('*')
-        for (const child of descendants) applyToElement(child)
-    }
+    const elements = [...pendingNew].flatMap(el =>
+        el.isConnected ? [el, ...el.querySelectorAll<HTMLElement>('*')] : []
+    )
     pendingNew.clear()
+    applyToElements(elements)
 }
 
 function schedulePendingFlush(): void {

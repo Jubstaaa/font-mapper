@@ -4,7 +4,7 @@ import { clearAllOverrides, hasMappings, walkAll } from './element-override'
 import { onResize } from './observers'
 
 vi.mock('./element-override', () => ({
-    applyToElement: vi.fn(),
+    applyToElements: vi.fn(),
     clearAllOverrides: vi.fn(),
     hasMappings: vi.fn(() => true),
     walkAll: vi.fn(),

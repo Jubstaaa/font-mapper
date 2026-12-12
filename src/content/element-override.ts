@@ -6,12 +6,18 @@ import type {
 
 import { isMappingInstalledLocally } from '@/lib/chrome-fonts'
 
-import { matchChain, parseFontFamilyChain } from './font-chain'
+import { type ChainMatch, matchChain, parseFontFamilyChain } from './font-chain'
 import { overrideDeclarations, resolveLocalName } from './style-overrides'
 
 interface InlineSnapshot {
     priority: string
     value: string
+}
+
+interface InstalledMapping {
+    localName: string
+    mapping: FontMapping
+    signature: string
 }
 
 interface OverrideState {
@@ -27,51 +33,41 @@ interface OverrideState {
     targetSignature: string
 }
 
+interface PlannedOverride {
+    chain: string[]
+    el: HTMLElement
+    match: ChainMatch<InstalledMapping>
+    sizePx: number
+}
+
 const MAPPED_ATTR = 'data-fm-mapped'
 
 const overrides = new WeakMap<HTMLElement, OverrideState>()
 let cachedFonts: LocalFont[] = []
-let lookup = new Map<string, FontMapping>()
+let currentMappings: FontMap = {}
+let lookup = new Map<string, InstalledMapping>()
 
-export function applyToElement(el: HTMLElement): void {
-    if (isStillApplied(el)) return
-
-    const cs = window.getComputedStyle(el)
-    if (!cs.fontFamily) return
-
-    const chain = parseFontFamilyChain(cs.fontFamily)
-    const match = matchChain(chain, lookup)
-    if (!match) return
-    if (!isMappingInstalledLocally(match.mapping, cachedFonts)) return
-
-    const parsedSize = Number.parseFloat(cs.fontSize)
-    const originalSizePx = Number.isFinite(parsedSize) ? parsedSize : 16
-
-    const snapshots = {
-        inlineColor: snapshotInline(el, 'color'),
-        inlineFontFamily: snapshotInline(el, 'font-family'),
-        inlineFontSize: snapshotInline(el, 'font-size'),
-        inlineLetterSpacing: snapshotInline(el, 'letter-spacing'),
-        inlineLineHeight: snapshotInline(el, 'line-height'),
-        inlineWordSpacing: snapshotInline(el, 'word-spacing'),
+export function applyToElements(elements: Iterable<HTMLElement>): void {
+    const pending: HTMLElement[] = []
+    for (const el of elements) {
+        if (!isStillApplied(el)) pending.push(el)
     }
-
-    for (const [property, value] of overrideDeclarations(
-        match.mapping,
-        cachedFonts,
-        originalSizePx
-    )) {
-        el.style.setProperty(property, value, 'important')
+    const plans: PlannedOverride[] = []
+    for (const el of pending) {
+        const cs = window.getComputedStyle(el)
+        if (!cs.fontFamily) continue
+        const chain = parseFontFamilyChain(cs.fontFamily)
+        const match = matchChain(chain, lookup)
+        if (!match) continue
+        const parsedSize = Number.parseFloat(cs.fontSize)
+        plans.push({
+            chain,
+            el,
+            match,
+            sizePx: Number.isFinite(parsedSize) ? parsedSize : 16,
+        })
     }
-
-    el.setAttribute(MAPPED_ATTR, match.sourceKey)
-    overrides.set(el, {
-        sourceKey: match.sourceKey,
-        targetSignature: targetSignatureFor(match.mapping),
-        ...snapshots,
-        originalChain: chain,
-        originalComputedSizePx: originalSizePx,
-    })
+    for (const plan of plans) writeOverride(plan)
 }
 
 export function clearAllOverrides(): void {
@@ -88,14 +84,23 @@ export function hasMappings(): boolean {
 }
 
 export function rebuildLookup(mappings: FontMap): void {
+    currentMappings = mappings
     lookup = new Map()
     for (const [k, v] of Object.entries(mappings)) {
-        if (v.name) lookup.set(k.toLowerCase(), v)
+        if (v.name && isMappingInstalledLocally(v, cachedFonts)) {
+            const localName = resolveLocalName(v, cachedFonts)
+            lookup.set(k.toLowerCase(), {
+                localName,
+                mapping: v,
+                signature: targetSignatureFor(v, localName),
+            })
+        }
     }
 }
 
 export function setCachedFonts(fonts: LocalFont[]): void {
     cachedFonts = fonts
+    rebuildLookup(currentMappings)
 }
 
 export function walkAll(): void {
@@ -105,18 +110,17 @@ export function walkAll(): void {
         clearAllOverrides()
         return
     }
-    const nodes = document.body.querySelectorAll<HTMLElement>('*')
-    applyToElement(document.body)
-    for (const node of nodes) applyToElement(node)
+    applyToElements([
+        document.body,
+        ...document.body.querySelectorAll<HTMLElement>('*'),
+    ])
 }
 
 function isStillApplied(el: HTMLElement): boolean {
     const existing = overrides.get(el)
     if (!existing) return false
-    const stillMapped = lookup.get(existing.sourceKey)
     if (
-        stillMapped &&
-        targetSignatureFor(stillMapped) === existing.targetSignature
+        lookup.get(existing.sourceKey)?.signature === existing.targetSignature
     ) {
         return true
     }
@@ -156,9 +160,9 @@ function snapshotInline(el: HTMLElement, prop: string): InlineSnapshot {
     }
 }
 
-function targetSignatureFor(mapping: FontMapping): string {
+function targetSignatureFor(mapping: FontMapping, localName: string): string {
     return [
-        resolveLocalName(mapping, cachedFonts),
+        localName,
         mapping.scale ?? 1,
         mapping.bold ? 1 : 0,
         mapping.italic ? 1 : 0,
@@ -167,4 +171,31 @@ function targetSignatureFor(mapping: FontMapping): string {
         mapping.wordSpacing ?? '_',
         mapping.color ?? '_',
     ].join('|')
+}
+
+function writeOverride({ chain, el, match, sizePx }: PlannedOverride): void {
+    const { localName, mapping, signature } = match.mapping
+    const snapshots = {
+        inlineColor: snapshotInline(el, 'color'),
+        inlineFontFamily: snapshotInline(el, 'font-family'),
+        inlineFontSize: snapshotInline(el, 'font-size'),
+        inlineLetterSpacing: snapshotInline(el, 'letter-spacing'),
+        inlineLineHeight: snapshotInline(el, 'line-height'),
+        inlineWordSpacing: snapshotInline(el, 'word-spacing'),
+    }
+    for (const [property, value] of overrideDeclarations(
+        mapping,
+        localName,
+        sizePx
+    )) {
+        el.style.setProperty(property, value, 'important')
+    }
+    el.setAttribute(MAPPED_ATTR, match.sourceKey)
+    overrides.set(el, {
+        ...snapshots,
+        originalChain: chain,
+        originalComputedSizePx: sizePx,
+        sourceKey: match.sourceKey,
+        targetSignature: signature,
+    })
 }
