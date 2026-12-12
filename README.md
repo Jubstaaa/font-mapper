@@ -4,8 +4,6 @@ A Chrome extension that replaces any website's fonts with the fonts installed on
 
 <img src="store/screenshot-1280x800.png" alt="FontMapper replacing the fonts of a web page" />
 
-## Features
-
 - Per-domain mappings, applied automatically on every visit and instantly while you edit.
 - Mappings sync across devices through your Chrome profile.
 - A searchable font picker that previews each installed font in its own typeface.
@@ -45,9 +43,7 @@ docker compose up --watch
 
 This installs the dependencies inside the container and runs `vite build --watch`, which writes the extension to `dist/` on the host and rebuilds it on every save. Open `chrome://extensions`, turn on Developer mode, choose Load unpacked and select `dist/`; after a rebuild, press the reload button on the extension's card. It works in any Chromium browser. Loading the extension is the one step that stays on the host, because the browser runs there.
 
-## Development
-
-The first `docker compose up --watch` also installs the lefthook hooks, which run ESLint and Prettier on the staged files before each commit and `typecheck` before each push, in the container; if the hooks are missing, write them with `docker compose run --rm dev bunx lefthook install`. Run the full checks by hand with:
+The first `docker compose up --watch` also installs the lefthook hooks, which run ESLint and Prettier on the staged files before each commit and `verify`, `audit` and alint before each push, in the container; if the hooks are missing, write them with `docker compose run --rm dev bunx lefthook install`. Run the full checks by hand with:
 
 ```bash
 docker compose run --rm dev bun run verify
