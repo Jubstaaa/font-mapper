@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
 
+import { useFlushOnHide } from './use-flush-on-hide'
+
 export interface UseDebouncedCommitResult<TValue> {
     cancel: () => void
     change: (value: TValue) => void
@@ -17,6 +19,7 @@ export function useDebouncedCommit<TValue>(
     const [draft, setDraft] = useState(persisted)
     const [lastPersisted, setLastPersisted] = useState(persisted)
     const debouncedCommit = useDebouncedCallback(onCommit, delay)
+    useFlushOnHide(debouncedCommit)
 
     if (!Object.is(persisted, lastPersisted)) {
         setLastPersisted(persisted)
