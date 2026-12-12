@@ -1,7 +1,7 @@
 import type {
-    CachedLocalFont,
     FontMap,
     FontMapping,
+    LocalFont,
 } from '@/lib/chrome-storage.types'
 
 import { isMappingInstalledLocally } from '@/lib/chrome-fonts'
@@ -30,7 +30,7 @@ interface OverrideState {
 const MAPPED_ATTR = 'data-fm-mapped'
 
 const overrides = new WeakMap<HTMLElement, OverrideState>()
-let cachedFonts: CachedLocalFont[] = []
+let cachedFonts: LocalFont[] = []
 let lookup = new Map<string, FontMapping>()
 
 export function applyToElement(el: HTMLElement): void {
@@ -94,7 +94,7 @@ export function rebuildLookup(mappings: FontMap): void {
     }
 }
 
-export function setCachedFonts(fonts: CachedLocalFont[]): void {
+export function setCachedFonts(fonts: LocalFont[]): void {
     cachedFonts = fonts
 }
 

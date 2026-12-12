@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CachedLocalFont } from '@/lib/chrome-storage.types'
+import type { LocalFont } from '@/lib/chrome-storage.types'
 
 import { overrideDeclarations, resolveLocalName } from './style-overrides'
 
-const font = (family: string, style: string): CachedLocalFont => ({
+const font = (family: string, style: string): LocalFont => ({
     family,
     fullName: `${family} ${style}`,
     postscriptName: `${family}-${style}`,

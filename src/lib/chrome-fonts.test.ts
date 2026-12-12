@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { LocalFont } from './chrome-fonts'
+import type { LocalFont } from './chrome-storage.types'
 
 import {
     countFamilies,

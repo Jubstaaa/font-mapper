@@ -1,6 +1,6 @@
-import type { FontMap } from '@/lib/chrome-storage.types'
+import type { FontMap, LocalFont } from '@/lib/chrome-storage.types'
 
-import { getFamilyVariants, type LocalFont } from '@/lib/chrome-fonts'
+import { getFamilyVariants } from '@/lib/chrome-fonts'
 
 export interface FontIndex {
     familyOptions: string[]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { LocalFont } from '@/lib/chrome-fonts'
+import type { LocalFont } from '@/lib/chrome-storage.types'
 import type { FontMap } from '@/lib/chrome-storage.types'
 
 import { buildFontIndex, changeTarget, listSources } from './mapping-edits'

@@ -1,13 +1,13 @@
 import { logIgnored } from '@/lib/ignore-error'
 
 import type {
-    CachedLocalFont,
     ExportPayload,
     FontMap,
     FontMapStore,
+    LocalFont,
 } from './chrome-storage.types'
 
-import { normalizeMappings } from './mapping-schema'
+import { cachedLocalFontsSchema, normalizeMappings } from './mapping-schema'
 
 export const STORAGE_KEY = 'fontMapperMappings'
 const HOST_KEY_PREFIX = 'fontMapperHost:'
@@ -92,10 +92,9 @@ export async function loadAllMappings(): Promise<FontMapStore> {
     return normalizeStore(raw)
 }
 
-export async function loadCachedLocalFonts(): Promise<CachedLocalFont[]> {
+export async function loadCachedLocalFonts(): Promise<LocalFont[]> {
     const result = await chrome.storage.local.get(FONT_CACHE_KEY)
-    const raw = result[FONT_CACHE_KEY]
-    return Array.isArray(raw) ? (raw as CachedLocalFont[]) : []
+    return parseCachedLocalFonts(result[FONT_CACHE_KEY])
 }
 
 export async function loadCachedLocalFontsVersion(): Promise<number> {
@@ -153,9 +152,12 @@ export function onMappingsChanged(
     }
 }
 
-export async function saveCachedLocalFonts(
-    fonts: CachedLocalFont[]
-): Promise<void> {
+export function parseCachedLocalFonts(raw: unknown): LocalFont[] {
+    const parsed = cachedLocalFontsSchema.safeParse(raw)
+    return parsed.success ? parsed.data : []
+}
+
+export async function saveCachedLocalFonts(fonts: LocalFont[]): Promise<void> {
     await chrome.storage.local.set({
         [FONT_CACHE_KEY]: fonts,
         [FONT_CACHE_VERSION_KEY]: FONT_CACHE_VERSION,

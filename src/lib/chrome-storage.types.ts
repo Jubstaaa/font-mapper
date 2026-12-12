@@ -1,11 +1,4 @@
-import type { FontMapping } from './mapping-schema'
-
-export interface CachedLocalFont {
-    family: string
-    fullName: string
-    postscriptName: string
-    style: string
-}
+import type { FontMapping, LocalFont } from './mapping-schema'
 
 export interface ExportPayload {
     exportedAt: string
@@ -14,6 +7,6 @@ export interface ExportPayload {
 }
 
 export type FontMap = Record<string, FontMapping>
-export type { FontMapping }
+export type { FontMapping, LocalFont }
 
 export type FontMapStore = Record<string, FontMap>

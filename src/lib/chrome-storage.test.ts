@@ -8,6 +8,7 @@ import {
     loadMappingsForHost,
     normalizeStore,
     onMappingsChanged,
+    parseCachedLocalFonts,
     saveMappingsForHost,
     STORAGE_KEY,
 } from './chrome-storage'
@@ -354,5 +355,23 @@ describe('onMappingsChanged', () => {
         await chrome.storage.sync.set({ [hostKey('c.com')]: {} })
         await new Promise(resolve => setTimeout(resolve, 0))
         expect(callback).toHaveBeenCalledOnce()
+    })
+})
+
+describe('parseCachedLocalFonts', () => {
+    const inter = {
+        family: 'Inter',
+        fullName: 'Inter Regular',
+        postscriptName: 'Inter-Regular',
+        style: 'Regular',
+    }
+
+    it('keeps a valid font list', () => {
+        expect(parseCachedLocalFonts([inter])).toEqual([inter])
+    })
+
+    it('drops a list with a malformed entry', () => {
+        expect(parseCachedLocalFonts([inter, { family: 1 }])).toEqual([])
+        expect(parseCachedLocalFonts('Inter')).toEqual([])
     })
 })
