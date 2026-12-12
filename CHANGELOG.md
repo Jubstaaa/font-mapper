@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.10.1](https://github.com/Jubstaaa/font-mapper/compare/v0.10.0...v0.10.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* drop the unused activeTab permission ([#126](https://github.com/Jubstaaa/font-mapper/issues/126)) ([33deaa5](https://github.com/Jubstaaa/font-mapper/commit/33deaa5cc936b1056984051ea2c9b33b1b25f74d))
+* save the last popup edit when the popup closes ([#120](https://github.com/Jubstaaa/font-mapper/issues/120)) ([447895e](https://github.com/Jubstaaa/font-mapper/commit/447895ee4720584a1066822d2bb9482368e8455f))
+* ship the content script as one bundle with no web-accessible chunks ([#127](https://github.com/Jubstaaa/font-mapper/issues/127)) ([f2a9ef2](https://github.com/Jubstaaa/font-mapper/commit/f2a9ef2b2d6196fdbfcff2fa9c8f402dd010bba2))
+
+
+### Performance Improvements
+
+* read all computed styles before writing font overrides ([#125](https://github.com/Jubstaaa/font-mapper/issues/125)) ([d7c9412](https://github.com/Jubstaaa/font-mapper/commit/d7c94128d6d12d3db79e4a231a76cc12317a7744))
+* read only the changed site from storage for badges and pages ([#123](https://github.com/Jubstaaa/font-mapper/issues/123)) ([10573c5](https://github.com/Jubstaaa/font-mapper/commit/10573c582b3291b2178294ee542ab9760ec7000b))
+
 ## [0.10.0](https://github.com/Jubstaaa/font-mapper/compare/v0.9.6...v0.10.0) (2026-12-11)
 
 
