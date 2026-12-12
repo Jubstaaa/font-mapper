@@ -37,6 +37,6 @@ export default defineManifest({
     minimum_chrome_version: '103',
     name: 'FontMapper – Local Fonts for Any Website',
     options_page: 'options.html',
-    permissions: ['activeTab', 'storage'],
+    permissions: ['storage'],
     version: pkg.version,
 })
