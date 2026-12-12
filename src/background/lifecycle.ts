@@ -1,3 +1,4 @@
+import { syncLocalCopies } from '@/lib/chrome-storage'
 import { migrateMappingsToSync } from '@/lib/chrome-storage-migration'
 import { logIgnored } from '@/lib/ignore-error'
 
@@ -20,6 +21,7 @@ function openOptionsTab(): void {
 
 function runMigrationThenRefreshBadges(): void {
     void migrateMappingsToSync()
+        .then(() => syncLocalCopies())
         .then(() => refreshAllBadges())
         .catch(logIgnored('settings migration or badge refresh'))
 }
