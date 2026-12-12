@@ -15,6 +15,7 @@ const MAX_HOST_LENGTH = 253
 export const FONT_CACHE_KEY = 'fontMapperLocalFonts'
 const FONT_CACHE_VERSION_KEY = 'fontMapperLocalFontsVersion'
 export const FONT_CACHE_VERSION = 2
+const SYNC_RETRY_MS = 60_000
 
 export async function clearAllSettings(): Promise<void> {
     const keys = [STORAGE_KEY, ...(await listHostKeys())]
@@ -84,14 +85,7 @@ export async function loadAllMappings(): Promise<FontMapStore> {
         chrome.storage.sync.get(null),
         chrome.storage.local.get(null),
     ])
-    const raw: Record<string, unknown> = {}
-    for (const area of [sync, local]) {
-        for (const [key, value] of Object.entries(area)) {
-            const host = hostFromKey(key)
-            if (host !== null) raw[host] = value
-        }
-    }
-    return normalizeStore(raw)
+    return hostsIn({ ...sync, ...local })
 }
 
 export async function loadCachedLocalFonts(): Promise<LocalFont[]> {
@@ -179,26 +173,66 @@ export async function saveMappingsForHost(
     await writeHosts({ [hostname]: mappings })
 }
 
+export async function syncLocalCopies(keys?: string[]): Promise<void> {
+    const store = hostsIn(await chrome.storage.local.get(keys ?? null))
+    if (Object.keys(store).length) await writeHosts(store)
+}
+
 export async function writeHosts(store: FontMapStore): Promise<void> {
     const items = Object.fromEntries(
         Object.entries(store).map(([host, map]) => [hostKey(host), map])
     )
     try {
         await chrome.storage.sync.set(items)
-        await chrome.storage.local
-            .remove(Object.keys(items))
-            .catch(logIgnored('local copy removal'))
     } catch (err) {
-        console.warn(
-            'FontMapper: sync write failed (per-item limit is 8 KB), keeping these sites on this device only',
-            err
-        )
-        await chrome.storage.local.set(items)
+        await keepOnDevice(items, err)
+        return
     }
+    await chrome.storage.local
+        .remove(Object.keys(items))
+        .catch(logIgnored('local copy removal'))
+}
+
+function hostsIn(area: Record<string, unknown>): FontMapStore {
+    const raw: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(area)) {
+        const host = hostFromKey(key)
+        if (host !== null) raw[host] = value
+    }
+    return normalizeStore(raw)
 }
 
 function isMappingsKey(key: string): boolean {
     return key.startsWith(HOST_KEY_PREFIX)
+}
+
+function isRateLimited(err: unknown): boolean {
+    return String(err).includes('MAX_WRITE_OPERATIONS_PER_')
+}
+
+async function keepOnDevice(
+    items: Record<string, FontMap>,
+    err: unknown
+): Promise<void> {
+    const keys = Object.keys(items)
+    if (isRateLimited(err)) {
+        await chrome.storage.local.set(items)
+        setTimeout(() => {
+            void syncLocalCopies(keys).catch(logIgnored('sync retry'))
+        }, SYNC_RETRY_MS)
+        return
+    }
+    if (keys.length > 1) {
+        for (const [key, map] of Object.entries(items)) {
+            await writeHosts(hostsIn({ [key]: map }))
+        }
+        return
+    }
+    console.warn(
+        `FontMapper: ${keys.join()} does not fit in sync storage, keeping it on this device only`,
+        err
+    )
+    await chrome.storage.local.set(items)
 }
 
 async function listHostKeys(): Promise<string[]> {

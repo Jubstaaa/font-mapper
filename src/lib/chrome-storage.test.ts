@@ -11,6 +11,7 @@ import {
     parseCachedLocalFonts,
     saveMappingsForHost,
     STORAGE_KEY,
+    syncLocalCopies,
 } from './chrome-storage'
 
 async function readArea(
@@ -256,6 +257,62 @@ describe('mapping storage', () => {
             'small.com': { a: { name: 'A' } },
         })
         vi.restoreAllMocks()
+    })
+
+    it('keeps the other hosts of a batch in sync when one host does not fit', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        vi.spyOn(chrome.storage.sync, 'set')
+            .mockRejectedValueOnce(new Error('QUOTA_BYTES_PER_ITEM'))
+            .mockRejectedValueOnce(new Error('QUOTA_BYTES_PER_ITEM'))
+
+        await importAllSettings('{"big.com":{"a":"Big"},"small.com":{"a":"A"}}')
+
+        expect(warn).toHaveBeenCalledOnce()
+        expect(await readArea('sync', 'small.com')).toEqual({
+            a: { name: 'A' },
+        })
+        expect(await readArea('local', 'big.com')).toEqual({
+            a: { name: 'Big' },
+        })
+        vi.restoreAllMocks()
+    })
+
+    it('parks a rate-limited write locally and moves it to sync on retry', async () => {
+        vi.useFakeTimers()
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const set = vi
+            .spyOn(chrome.storage.sync, 'set')
+            .mockRejectedValueOnce(
+                new Error(
+                    'This request exceeds the MAX_WRITE_OPERATIONS_PER_MINUTE quota.'
+                )
+            )
+            .mockRejectedValueOnce(new Error('QUOTA_BYTES_PER_ITEM'))
+
+        await importAllSettings('{"a.com":{"a":"A"},"b.com":{"b":"B"}}')
+
+        expect(set).toHaveBeenCalledOnce()
+        expect(await readArea('sync', 'a.com')).toBeUndefined()
+        expect(await readArea('local', 'a.com')).toEqual({ a: { name: 'A' } })
+
+        set.mockRestore()
+        await vi.advanceTimersByTimeAsync(60_000)
+
+        expect(await readArea('sync', 'a.com')).toEqual({ a: { name: 'A' } })
+        expect(await readArea('sync', 'b.com')).toEqual({ b: { name: 'B' } })
+        expect(await readArea('local', 'a.com')).toBeUndefined()
+        expect(warn).not.toHaveBeenCalled()
+        vi.useRealTimers()
+        vi.restoreAllMocks()
+    })
+
+    it('moves parked local copies to sync', async () => {
+        await chrome.storage.local.set({ [hostKey('a.com')]: { a: 'A' } })
+
+        await syncLocalCopies()
+
+        expect(await readArea('sync', 'a.com')).toEqual({ a: { name: 'A' } })
+        expect(await readArea('local', 'a.com')).toBeUndefined()
     })
 
     it('clears every host key and the legacy key', async () => {
