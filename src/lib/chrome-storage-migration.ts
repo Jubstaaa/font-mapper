@@ -13,8 +13,6 @@ export async function migrateMappingsToSync(): Promise<void> {
     }
     const merged: FontMapStore = normalizeStore({ ...sync, ...local })
     try {
-        // writeHosts keeps sites that do not fit in sync on this device, so a
-        // large store migrates instead of failing again on every start.
         await writeHosts(merged)
         await removeLegacy()
     } catch (err) {
