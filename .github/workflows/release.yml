@@ -5,10 +5,15 @@ on:
         tags:
             - 'v*'
 
-permissions: {}
+permissions:
+    contents: read
 
 jobs:
+    check:
+        uses: ./.github/workflows/ci.yml
+
     release:
+        needs: check
         runs-on: ubuntu-latest
         timeout-minutes: 15
         permissions:
@@ -36,13 +41,6 @@ jobs:
                       exit 1
                   fi
 
-            - name: Gate
-              run: |
-                  bun run audit
-                  bun run lint
-                  bun run typecheck
-                  bun run test
-
             - name: Build extension
               run: bun run build
 
@@ -63,14 +61,11 @@ jobs:
                   if-no-files-found: error
                   retention-days: 7
 
-            - name: Create GitHub Release
-              uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
-              with:
-                  files: font-mapper-${{ github.ref_name }}.zip
-                  generate_release_notes: true
-                  name: ${{ github.ref_name }}
-                  draft: false
-                  prerelease: false
+            - name: Attach package to the release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.ref_name }}
+              run: gh release upload "$TAG" "font-mapper-$TAG.zip" --clobber --repo "$GITHUB_REPOSITORY"
 
     publish:
         needs: release
@@ -85,7 +80,7 @@ jobs:
               with:
                   name: extension-zip
 
-            - uses: Jubstaaa/deploy-actions/chrome-web-store@9ee3dd32a0a1d33d1874a00594253a762225b4e4 # v7.0.2
+            - uses: Jubstaaa/deploy-actions/chrome-web-store@e5963ff3911168bec6cac1e7734a4e5e5279c1fa # v7.1.2
               with:
                   zip: font-mapper-${{ github.ref_name }}.zip
                   extension-id: ${{ vars.CWS_EXTENSION_ID }}
