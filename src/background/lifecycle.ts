@@ -20,6 +20,6 @@ function openOptionsTab(): void {
 
 function runMigrationThenRefreshBadges(): void {
     void migrateMappingsToSync()
-        .then(refreshAllBadges)
+        .then(() => refreshAllBadges())
         .catch(logIgnored('settings migration or badge refresh'))
 }
