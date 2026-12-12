@@ -7,6 +7,7 @@ import { type ApplyMappingsResponse, sendToTab } from '@/lib/chrome-messaging'
 import { saveMappingsForHost } from '@/lib/chrome-storage'
 
 import { changeTarget } from './mapping-edits'
+import { useFlushOnHide } from './use-flush-on-hide'
 
 const PERSIST_DEBOUNCE_MS = 200
 
@@ -150,6 +151,7 @@ function useMappingPersistence({ tabId }: PersistenceInput) {
         (host: string, next: FontMap) => void saveMappingsForHost(host, next),
         PERSIST_DEBOUNCE_MS
     )
+    useFlushOnHide(persistDebounced)
 
     const persistNow = useCallback(
         async (host: string, next: FontMap) => {
