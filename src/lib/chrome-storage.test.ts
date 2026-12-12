@@ -7,7 +7,7 @@ import {
     loadAllMappings,
     loadMappingsForHost,
     normalizeStore,
-    onMappingsChanged,
+    onHostMappingsChanged,
     parseCachedLocalFonts,
     saveMappingsForHost,
     STORAGE_KEY,
@@ -332,27 +332,28 @@ describe('importAllSettings', () => {
     })
 })
 
-describe('onMappingsChanged', () => {
-    it('coalesces changes in the same tick into one callback', async () => {
+describe('onHostMappingsChanged', () => {
+    it('reloads only its own host, once per tick', async () => {
         const callback = vi.fn()
-        const unsubscribe = onMappingsChanged(callback)
+        const unsubscribe = onHostMappingsChanged('a.com', callback)
 
         await Promise.all([
             chrome.storage.sync.set({ [hostKey('a.com')]: { x: 'X' } }),
-            chrome.storage.local.set({ [hostKey('b.com')]: { y: 'Y' } }),
-            chrome.storage.sync.set({ unrelated: 1 }),
+            chrome.storage.local.set({ [hostKey('a.com')]: { y: 'Y' } }),
+            chrome.storage.sync.set({ [hostKey('b.com')]: { z: 'Z' } }),
         ])
 
         await vi.waitFor(() => {
             expect(callback).toHaveBeenCalledOnce()
         })
-        expect(callback).toHaveBeenCalledWith({
-            'a.com': { x: { name: 'X' } },
-            'b.com': { y: { name: 'Y' } },
-        })
+        expect(callback).toHaveBeenCalledWith({ y: { name: 'Y' } })
+
+        await chrome.storage.sync.set({ [hostKey('b.com')]: { w: 'W' } })
+        await new Promise(resolve => setTimeout(resolve, 0))
+        expect(callback).toHaveBeenCalledOnce()
 
         unsubscribe()
-        await chrome.storage.sync.set({ [hostKey('c.com')]: {} })
+        await chrome.storage.sync.set({ [hostKey('a.com')]: {} })
         await new Promise(resolve => setTimeout(resolve, 0))
         expect(callback).toHaveBeenCalledOnce()
     })

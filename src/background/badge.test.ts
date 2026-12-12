@@ -42,16 +42,28 @@ describe('refreshAllBadges', () => {
         expect(await chrome.action.getBadgeText({ tabId: settings })).toBe('')
     })
 
-    it('reads storage once per refresh, not once per tab', async () => {
+    it('reads each tab host and the font list, never a whole storage area', async () => {
         await seed()
         const localGet = vi.spyOn(chrome.storage.local, 'get')
         const syncGet = vi.spyOn(chrome.storage.sync, 'get')
 
         await refreshAllBadges()
 
-        expect(
-            localGet.mock.calls.length + syncGet.mock.calls.length
-        ).toBeLessThanOrEqual(3)
+        const keys = [...localGet.mock.calls, ...syncGet.mock.calls].map(
+            ([key]) => key
+        )
+        expect(keys).not.toContain(null)
+        expect(keys.filter(key => key === hostKey('a.com'))).toHaveLength(2)
         vi.restoreAllMocks()
+    })
+
+    it('refreshes only the tabs of the given hosts', async () => {
+        const [a1, b] = await seed()
+        await chrome.action.setBadgeText({ tabId: b, text: 'x' })
+
+        await refreshAllBadges(new Set(['a.com']))
+
+        expect(await chrome.action.getBadgeText({ tabId: a1 })).toBe('2')
+        expect(await chrome.action.getBadgeText({ tabId: b })).toBe('x')
     })
 })

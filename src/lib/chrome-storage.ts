@@ -33,6 +33,12 @@ export async function exportAllSettings(): Promise<ExportPayload> {
     }
 }
 
+export function hostFromKey(key: string): null | string {
+    return key.startsWith(HOST_KEY_PREFIX)
+        ? key.slice(HOST_KEY_PREFIX.length)
+        : null
+}
+
 export function hostKey(hostname: string): string {
     return `${HOST_KEY_PREFIX}${hostname}`
 }
@@ -71,10 +77,6 @@ export async function importAllSettings(
         0
     )
     return { hostCount, mappingCount }
-}
-
-export function isMappingsKey(key: string): boolean {
-    return key.startsWith(HOST_KEY_PREFIX)
 }
 
 export async function loadAllMappings(): Promise<FontMapStore> {
@@ -124,24 +126,22 @@ export function normalizeStore(raw: unknown): FontMapStore {
     return out
 }
 
-export function onMappingsChanged(
-    callback: (store: FontMapStore) => void
+export function onHostMappingsChanged(
+    hostname: string,
+    callback: (mappings: FontMap) => void
 ): () => void {
+    const key = hostKey(hostname)
     let pending = false
     const listener = (
         changes: Record<string, chrome.storage.StorageChange>,
         area: chrome.storage.AreaName
     ) => {
-        if (
-            (area !== 'sync' && area !== 'local') ||
-            !Object.keys(changes).some(isMappingsKey)
-        )
-            return
+        if ((area !== 'sync' && area !== 'local') || !(key in changes)) return
         if (pending) return
         pending = true
         queueMicrotask(() => {
             pending = false
-            loadAllMappings()
+            loadMappingsForHost(hostname)
                 .then(callback)
                 .catch(logIgnored('mapping reload after a storage change'))
         })
@@ -197,10 +197,8 @@ export async function writeHosts(store: FontMapStore): Promise<void> {
     }
 }
 
-function hostFromKey(key: string): null | string {
+function isMappingsKey(key: string): boolean {
     return key.startsWith(HOST_KEY_PREFIX)
-        ? key.slice(HOST_KEY_PREFIX.length)
-        : null
 }
 
 async function listHostKeys(): Promise<string[]> {

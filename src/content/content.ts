@@ -11,7 +11,7 @@ import {
     FONT_CACHE_KEY,
     loadCachedLocalFonts,
     loadMappingsForHost,
-    onMappingsChanged,
+    onHostMappingsChanged,
     parseCachedLocalFonts,
 } from '@/lib/chrome-storage'
 import { logIgnored } from '@/lib/ignore-error'
@@ -67,9 +67,7 @@ window.addEventListener('load', () => {
 })
 window.addEventListener('resize', onResize, { passive: true })
 
-onMappingsChanged(store => {
-    apply(store[location.hostname] ?? {})
-})
+onHostMappingsChanged(location.hostname, apply)
 
 chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes[FONT_CACHE_KEY]) return
