@@ -75,7 +75,6 @@ above:
 
 - `storage` — to save your font mappings (sync storage) and the cached font
   list (local storage)
-- `activeTab` — to work with the tab you open the popup on
 - Host permission for `http://*/*` and `https://*/*` — so the content script can
   detect and swap fonts on the websites you customize, and the toolbar badge can
   show whether the current site has mappings
