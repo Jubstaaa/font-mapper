@@ -18,6 +18,7 @@ describe('Options — clear all mappings', () => {
             screen.getByRole('button', { name: 'Clear all mappings' })
         )
         const dialog = await screen.findByRole('alertdialog')
+
         expect(dialog.textContent).toContain('cannot be undone')
 
         fireEvent.click(screen.getByRole('button', { name: 'Delete all' }))

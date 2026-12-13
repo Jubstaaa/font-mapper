@@ -28,6 +28,7 @@ const RESERVED_FAMILY_NAMES = new Set([...CSS_WIDE_KEYWORDS, 'default'])
 
 export function quoteFamily(name: string): string {
     const lower = name.toLowerCase()
+
     if (
         /^[a-z_][\w-]*$/i.test(name) &&
         !GENERIC_KEYWORDS.has(lower) &&
@@ -35,5 +36,6 @@ export function quoteFamily(name: string): string {
     ) {
         return name
     }
+
     return `"${name.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`
 }

@@ -45,6 +45,7 @@ export function useMappingEditor({
     const handleChange = useCallback(
         async (source: string, target: null | string) => {
             const next = changeTarget(mappings, source, target, localFontIndex)
+
             setMappings(next)
             await persistNow(hostname, next)
             sendApply(next)
@@ -79,11 +80,16 @@ function useMappingPatches({
     const patchMapping = useCallback(
         (source: string, patch: Partial<FontMapping>) => {
             const current = mappings[source]
-            if (!current) return
+
+            if (!current) {
+                return
+            }
+
             const next: FontMap = {
                 ...mappings,
                 [source]: { ...current, ...patch },
             }
+
             setMappings(next)
             sendApply(next)
             persistDebounced(hostname, next)
@@ -151,6 +157,7 @@ function useMappingPersistence({ tabId }: PersistenceInput) {
         (host: string, next: FontMap) => void saveMappingsForHost(host, next),
         PERSIST_DEBOUNCE_MS
     )
+
     useFlushOnHide(persistDebounced)
 
     const persistNow = useCallback(

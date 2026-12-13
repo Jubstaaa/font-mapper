@@ -13,16 +13,27 @@ export function highlightFont(fontName: string): void {
     ensureHighlightStyle()
     clearHighlight()
     const list = getCachedFontElements(fontName)
-    if (!list) return
+
+    if (!list) {
+        return
+    }
+
     for (const ref of list) {
         const el = ref.deref()
-        if (el?.isConnected) el.classList.add(HIGHLIGHT_CLASS)
+
+        if (el?.isConnected) {
+            el.classList.add(HIGHLIGHT_CLASS)
+        }
     }
 }
 
 function ensureHighlightStyle(): void {
-    if (document.getElementById(HIGHLIGHT_STYLE_ID)) return
+    if (document.getElementById(HIGHLIGHT_STYLE_ID)) {
+        return
+    }
+
     const el = document.createElement('style')
+
     el.id = HIGHLIGHT_STYLE_ID
     el.textContent = `
         .${HIGHLIGHT_CLASS} {

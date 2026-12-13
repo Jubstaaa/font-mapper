@@ -1,5 +1,8 @@
 export function httpHostname(url: string | undefined): null | string {
-    if (!url) return null
+    if (!url) {
+        return null
+    }
+
     let parsed: URL
 
     try {
@@ -7,6 +10,7 @@ export function httpHostname(url: string | undefined): null | string {
     } catch {
         return null
     }
+
     return parsed.protocol === 'http:' || parsed.protocol === 'https:'
         ? parsed.hostname
         : null

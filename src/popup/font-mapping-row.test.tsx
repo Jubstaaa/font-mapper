@@ -23,14 +23,6 @@ function renderRow(
     render(
         <FontMappingRow
             mapping={mapping}
-            onChange={vi.fn()}
-            onColorChange={vi.fn()}
-            onHover={vi.fn()}
-            onLetterSpacingChange={vi.fn()}
-            onLineHeightChange={vi.fn()}
-            onScaleChange={vi.fn()}
-            onStyleChange={onStyleChange}
-            onWordSpacingChange={vi.fn()}
             options={['Inter']}
             source="Arial"
             sourceOnPage={sourceOnPage}
@@ -41,8 +33,17 @@ function renderRow(
                 italic: null,
                 regular: inter,
             }}
+            onChange={vi.fn()}
+            onColorChange={vi.fn()}
+            onHover={vi.fn()}
+            onLetterSpacingChange={vi.fn()}
+            onLineHeightChange={vi.fn()}
+            onScaleChange={vi.fn()}
+            onStyleChange={onStyleChange}
+            onWordSpacingChange={vi.fn()}
         />
     )
+
     return { onStyleChange }
 }
 
@@ -51,6 +52,7 @@ describe('FontMappingRow', () => {
         const { onStyleChange } = renderRow({ name: 'Inter' })
 
         const bold = screen.getByRole('button', { name: 'Bold' })
+
         expect(bold.getAttribute('aria-pressed')).toBe('false')
         fireEvent.click(bold)
         expect(onStyleChange).toHaveBeenCalledWith({
@@ -71,6 +73,7 @@ describe('FontMappingRow', () => {
         const advanced = screen.getByRole('button', {
             name: 'Advanced (overrides set)',
         })
+
         expect(advanced.getAttribute('aria-expanded')).toBe('false')
 
         fireEvent.click(advanced)
@@ -99,8 +102,10 @@ describe('FontMappingRow', () => {
                 name.startsWith('Replacement') ? 'combobox' : 'button',
                 { name }
             )
+
             expect(control.closest('[inert]'), name).not.toBeNull()
         }
+
         expect(
             screen.getByRole('slider', { name: 'Scale' }).closest('[inert]')
         ).not.toBeNull()

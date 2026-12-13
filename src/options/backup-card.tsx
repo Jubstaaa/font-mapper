@@ -48,16 +48,16 @@ export function BackupCard({
             <div className="flex flex-col gap-3">
                 <div className="grid grid-cols-2 gap-2">
                     <Button
-                        onClick={() => void onExport()}
                         size="sm"
-                        variant="outline">
+                        variant="outline"
+                        onClick={() => void onExport()}>
                         <Download className="mr-1.5 size-3.5" />
                         Export mappings
                     </Button>
                     <Button
-                        onClick={() => importInputRef.current?.click()}
                         size="sm"
-                        variant="outline">
+                        variant="outline"
+                        onClick={() => importInputRef.current?.click()}>
                         <Upload className="mr-1.5 size-3.5" />
                         Import mappings
                     </Button>
@@ -65,18 +65,22 @@ export function BackupCard({
                 <Separator />
                 <ClearMappingsDialog onReset={onReset} />
                 <input
+                    ref={importInputRef}
                     accept="application/json,.json"
                     className="hidden"
+                    type="file"
                     onChange={e => {
                         const file = e.target.files?.[0]
                         const input = e.target
+
                         void (async () => {
-                            if (file) await onImportFile(file)
+                            if (file) {
+                                await onImportFile(file)
+                            }
+
                             input.value = ''
                         })()
                     }}
-                    ref={importInputRef}
-                    type="file"
                 />
             </div>
             {backupMessage && (
@@ -125,8 +129,8 @@ function ClearMappingsDialog({ onReset }: Pick<BackupCardProps, 'onReset'>) {
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <AlertDialogAction
-                        onClick={() => void onReset()}
-                        variant="destructive">
+                        variant="destructive"
+                        onClick={() => void onReset()}>
                         Delete all
                     </AlertDialogAction>
                 </AlertDialogFooter>

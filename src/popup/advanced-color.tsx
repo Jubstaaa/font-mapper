@@ -47,12 +47,12 @@ export function AdvancedColor({
             <input
                 aria-label="Text color"
                 className="h-6 w-8 shrink-0 cursor-pointer rounded border border-border bg-transparent p-0"
-                onChange={e => {
-                    change(e.target.value)
-                }}
                 title="May affect syntax highlighting or semantic colors on the page"
                 type="color"
                 value={draft}
+                onChange={e => {
+                    change(e.target.value)
+                }}
             />
             <span className="flex-1 text-[11px] font-mono uppercase tabular-nums text-muted-foreground">
                 {isOverridden ? draft : '—'}
@@ -65,10 +65,10 @@ export function AdvancedColor({
                     !isOverridden && 'disabled:opacity-0'
                 )}
                 disabled={!isOverridden}
-                onClick={handleReset}
                 size="icon-xs"
                 type="button"
-                variant="ghost">
+                variant="ghost"
+                onClick={handleReset}>
                 <RotateCcw className="size-3" />
             </Button>
         </div>

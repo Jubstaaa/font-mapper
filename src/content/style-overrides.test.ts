@@ -40,6 +40,7 @@ describe('resolveLocalName', () => {
 
     it('falls back from bold-italic to bold, then italic, then regular', () => {
         const noBoldItalic = inter.filter(f => f.style !== 'Bold Italic')
+
         expect(
             resolveLocalName(
                 { bold: true, italic: true, name: 'Inter' },
@@ -50,6 +51,7 @@ describe('resolveLocalName', () => {
             font('Inter', 'Regular'),
             font('Inter', 'Italic'),
         ]
+
         expect(
             resolveLocalName(
                 { bold: true, italic: true, name: 'Inter' },

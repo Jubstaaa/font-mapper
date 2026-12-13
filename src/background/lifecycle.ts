@@ -6,7 +6,10 @@ import { refreshAllBadges } from './badge'
 
 export function registerLifecycleListeners(): void {
     chrome.runtime.onInstalled.addListener(({ reason }) => {
-        if (reason === 'install') openOptionsTab()
+        if (reason === 'install') {
+            openOptionsTab()
+        }
+
         runMigrationThenRefreshBadges()
     })
 

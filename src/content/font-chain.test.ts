@@ -86,6 +86,7 @@ describe('parseFontFamilyChain edge cases', () => {
 
     it('does not blow up on very long runs of quotes and spaces', () => {
         const input = `${'" '.repeat(20_000)}x`
+
         expect(() => parseFontFamilyChain(input)).not.toThrow()
     })
 })
@@ -111,6 +112,7 @@ describe('matchChain', () => {
 
     it('skips CSS-wide keywords even when mapped', () => {
         const withKeyword = new Map([['inherit', inter]])
+
         expect(matchChain(['inherit', 'Initial'], withKeyword)).toBeNull()
     })
 

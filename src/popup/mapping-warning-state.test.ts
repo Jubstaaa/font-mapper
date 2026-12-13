@@ -19,6 +19,7 @@ describe('deriveMappingWarning', () => {
             sourceOnPage: true,
             targetAvailable: false,
         })
+
         expect(warning?.kind).toBe('missing')
         expect(warning?.tooltip).toContain('"Inter"')
     })

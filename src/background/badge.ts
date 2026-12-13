@@ -20,17 +20,24 @@ export async function refreshAllBadges(
     const tabs = await chrome.tabs.query({})
     const targets = tabs.flatMap(tab => {
         const hostname = httpHostname(tab.url)
-        if (tab.id == null || (hosts && !hosts.has(hostname ?? ''))) return []
+
+        if (tab.id == null || (hosts && !hosts.has(hostname ?? ''))) {
+            return []
+        }
+
         return [{ hostname, tabId: tab.id }]
     })
     const texts = new Map<null | string, Promise<string>>()
+
     await Promise.all(
         targets.map(async ({ hostname, tabId }) => {
             let text = texts.get(hostname)
+
             if (!text) {
                 text = badgeTextForHost(hostname)
                 texts.set(hostname, text)
             }
+
             await setBadge(tabId, await text).catch(() => {})
         })
     )
@@ -57,19 +64,28 @@ export function registerBadgeListeners(): void {
     })
 
     chrome.storage.onChanged.addListener((changes, area) => {
-        if (area !== 'sync' && area !== 'local') return
+        if (area !== 'sync' && area !== 'local') {
+            return
+        }
+
         if (FONT_CACHE_KEY in changes) {
             localFonts = undefined
             void refreshAllBadges()
+
             return
         }
+
         const hosts = new Set(
             Object.keys(changes).flatMap(key => {
                 const host = hostFromKey(key)
+
                 return host === null ? [] : [host]
             })
         )
-        if (hosts.size) void refreshAllBadges(hosts)
+
+        if (hosts.size) {
+            void refreshAllBadges(hosts)
+        }
     })
 }
 
@@ -78,11 +94,15 @@ function badgeTextFor(url: string | undefined): Promise<string> {
 }
 
 async function badgeTextForHost(hostname: null | string): Promise<string> {
-    if (!hostname) return ''
+    if (!hostname) {
+        return ''
+    }
+
     const [mappings, fonts] = await Promise.all([
         loadMappingsForHost(hostname),
         cachedLocalFonts(),
     ])
+
     return installedCount(mappings, fonts)
 }
 
@@ -91,6 +111,7 @@ function cachedLocalFonts(): Promise<LocalFont[]> {
         localFonts = undefined
         throw error
     })
+
     return localFonts
 }
 
@@ -98,14 +119,17 @@ function installedCount(mappings: FontMap, fonts: LocalFont[]): string {
     const count = Object.values(mappings).filter(m =>
         isMappingInstalledLocally(m, fonts)
     ).length
+
     return count > 0 ? String(count) : ''
 }
 
 async function setBadge(tabId: number, text: string): Promise<void> {
-    if (text)
+    if (text) {
         await chrome.action.setBadgeBackgroundColor({
             color: BADGE_COLOR,
             tabId,
         })
+    }
+
     await chrome.action.setBadgeText({ tabId, text })
 }

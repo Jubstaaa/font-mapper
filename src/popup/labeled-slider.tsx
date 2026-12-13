@@ -57,16 +57,22 @@ export function LabeledSlider({
                 className="flex-1"
                 max={max}
                 min={min}
+                step={step}
+                value={[draft]}
                 onValueChange={values => {
                     const v = values[0]
-                    if (typeof v === 'number') change(v)
+
+                    if (typeof v === 'number') {
+                        change(v)
+                    }
                 }}
                 onValueCommit={values => {
                     const v = values[0]
-                    if (typeof v === 'number') commit(v)
+
+                    if (typeof v === 'number') {
+                        commit(v)
+                    }
                 }}
-                step={step}
-                value={[draft]}
             />
             <span className="w-14 shrink-0 text-right text-[11px] font-medium tabular-nums text-foreground">
                 {formatValue(draft)}
@@ -79,10 +85,10 @@ export function LabeledSlider({
                     isAtDefault && 'disabled:opacity-0'
                 )}
                 disabled={isAtDefault}
-                onClick={handleReset}
                 size="icon-xs"
                 type="button"
-                variant="ghost">
+                variant="ghost"
+                onClick={handleReset}>
                 <RotateCcw className="size-3" />
             </Button>
         </div>

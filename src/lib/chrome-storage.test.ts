@@ -19,6 +19,7 @@ async function readArea(
     host: string
 ): Promise<unknown> {
     const result = await chrome.storage[area].get(hostKey(host))
+
     return result[hostKey(host)]
 }
 
@@ -237,6 +238,7 @@ describe('mapping storage', () => {
 
     it('keeps only the oversized host on this device when its sync write fails', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
         await saveMappingsForHost('small.com', { a: { name: 'A' } })
         vi.spyOn(chrome.storage.sync, 'set').mockRejectedValueOnce(
             new Error('QUOTA_BYTES_PER_ITEM')
@@ -261,6 +263,7 @@ describe('mapping storage', () => {
 
     it('keeps the other hosts of a batch in sync when one host does not fit', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
         vi.spyOn(chrome.storage.sync, 'set')
             .mockRejectedValueOnce(new Error('QUOTA_BYTES_PER_ITEM'))
             .mockRejectedValueOnce(new Error('QUOTA_BYTES_PER_ITEM'))

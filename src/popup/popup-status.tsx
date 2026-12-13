@@ -43,9 +43,9 @@ export function PopupStatusPanel({
                     </p>
                     <Button
                         className="h-7 text-[11px]"
-                        onClick={onReload}
                         size="sm"
-                        variant="outline">
+                        variant="outline"
+                        onClick={onReload}>
                         <RefreshCw className="mr-1 size-3" />
                         Reload tab
                     </Button>
@@ -61,8 +61,8 @@ export function PopupStatusPanel({
                     </p>
                     <Button
                         className="h-7 text-[11px]"
-                        onClick={onOpenOptions}
-                        size="sm">
+                        size="sm"
+                        onClick={onOpenOptions}>
                         Open settings
                     </Button>
                 </div>

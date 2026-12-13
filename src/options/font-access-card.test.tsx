@@ -14,10 +14,11 @@ const renderCard = (status: FontAccessStatus, onGrant = vi.fn()) => {
             errorMessage="Boom"
             familyCount={1}
             fontCount={3}
-            onGrant={onGrant}
             status={status}
+            onGrant={onGrant}
         />
     )
+
     return onGrant
 }
 
@@ -41,6 +42,7 @@ describe('FontAccessCard', () => {
 
     it('asks for font access when the grant button is pressed', () => {
         const onGrant = renderCard('idle')
+
         fireEvent.click(
             screen.getByRole('button', { name: 'Grant font access' })
         )

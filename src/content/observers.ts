@@ -18,7 +18,10 @@ function runIdle(cb: () => void, timeout = 200): void {
 let scheduledWalk = false
 
 export function scheduleWalk(): void {
-    if (scheduledWalk) return
+    if (scheduledWalk) {
+        return
+    }
+
     scheduledWalk = true
     runIdle(() => {
         scheduledWalk = false
@@ -31,25 +34,35 @@ let pendingFlushScheduled = false
 
 function flushPending(): void {
     pendingFlushScheduled = false
+
     if (!hasMappings()) {
         pendingNew.clear()
+
         return
     }
+
     const elements = [...pendingNew].flatMap(el =>
         el.isConnected ? [el, ...el.querySelectorAll<HTMLElement>('*')] : []
     )
+
     pendingNew.clear()
     applyToElements(elements)
 }
 
 function schedulePendingFlush(): void {
-    if (pendingFlushScheduled) return
+    if (pendingFlushScheduled) {
+        return
+    }
+
     pendingFlushScheduled = true
     runIdle(flushPending)
 }
 
 const domObserver = new MutationObserver(records => {
-    if (!hasMappings()) return
+    if (!hasMappings()) {
+        return
+    }
+
     for (const record of records) {
         for (const node of record.addedNodes) {
             if (node instanceof HTMLElement) {
@@ -57,17 +70,26 @@ const domObserver = new MutationObserver(records => {
             }
         }
     }
-    if (pendingNew.size > 0) schedulePendingFlush()
+
+    if (pendingNew.size > 0) {
+        schedulePendingFlush()
+    }
 })
 
 export function startObservers(): void {
     const root = document.documentElement
+
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- lib.dom types this as non-null, but a document_start content script runs before it exists
-    if (root) domObserver.observe(root, { childList: true, subtree: true })
+    if (root) {
+        domObserver.observe(root, { childList: true, subtree: true })
+    }
 }
 
 export const onResize = debounce(() => {
-    if (!hasMappings()) return
+    if (!hasMappings()) {
+        return
+    }
+
     clearAllOverrides()
     walkAll()
 }, 200)

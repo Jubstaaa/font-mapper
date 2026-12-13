@@ -19,6 +19,7 @@ export function useDebouncedCommit<TValue>(
     const [draft, setDraft] = useState(persisted)
     const [lastPersisted, setLastPersisted] = useState(persisted)
     const debouncedCommit = useDebouncedCallback(onCommit, delay)
+
     useFlushOnHide(debouncedCommit)
 
     if (!Object.is(persisted, lastPersisted)) {

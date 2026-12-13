@@ -35,7 +35,10 @@ export function usePopupController() {
     const handleHover = useHighlightPort(tabId)
 
     const handleReload = useCallback(() => {
-        if (tabId != null) void chrome.tabs.reload(tabId)
+        if (tabId != null) {
+            void chrome.tabs.reload(tabId)
+        }
+
         window.close()
     }, [tabId])
 

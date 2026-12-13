@@ -27,6 +27,7 @@ async function seed(): Promise<number[]> {
         'https://a.com/y',
     ]
     const tabs = await Promise.all(urls.map(url => chrome.tabs.create({ url })))
+
     return tabs.flatMap(t => (t.id == null ? [] : [t.id]))
 }
 
@@ -52,6 +53,7 @@ describe('refreshAllBadges', () => {
         const keys = [...localGet.mock.calls, ...syncGet.mock.calls].map(
             ([key]) => key
         )
+
         expect(keys).not.toContain(null)
         expect(keys.filter(key => key === hostKey('a.com'))).toHaveLength(2)
         vi.restoreAllMocks()
@@ -59,6 +61,7 @@ describe('refreshAllBadges', () => {
 
     it('refreshes only the tabs of the given hosts', async () => {
         const [a1, b] = await seed()
+
         await chrome.action.setBadgeText({ tabId: b, text: 'x' })
 
         await refreshAllBadges(new Set(['a.com']))

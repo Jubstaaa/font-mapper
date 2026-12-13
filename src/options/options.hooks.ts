@@ -37,6 +37,7 @@ export function useBackupActions() {
             const url = URL.createObjectURL(blob)
             const a = document.createElement('a')
             const stamp = new Date().toISOString().slice(0, 10)
+
             a.href = url
             a.download = `fontmapper-mappings-${stamp}.json`
             document.body.appendChild(a)
@@ -44,6 +45,7 @@ export function useBackupActions() {
             document.body.removeChild(a)
             URL.revokeObjectURL(url)
             const hostCount = Object.keys(payload.mappings).length
+
             setBackupMessage({
                 text: `Exported mappings for ${hostCount} site${hostCount === 1 ? '' : 's'}.`,
                 tone: 'ok',
@@ -60,6 +62,7 @@ export function useBackupActions() {
         try {
             const text = await file.text()
             const result = await importAllSettings(text, 'replace')
+
             setBackupMessage({
                 text: `Imported ${result.mappingCount} mapping${result.mappingCount === 1 ? '' : 's'} across ${result.hostCount} site${result.hostCount === 1 ? '' : 's'}.`,
                 tone: 'ok',
@@ -103,10 +106,16 @@ export function useFontAccess() {
 
     const handleGrant = useCallback(async () => {
         const isRefresh = status === 'granted' || status === 'refresh-pending'
-        if (!isRefresh) setStatus('loading')
+
+        if (!isRefresh) {
+            setStatus('loading')
+        }
+
         setErrorMessage(null)
+
         try {
             const fonts = await listLocalFonts()
+
             await saveCachedLocalFonts(fonts)
             setFontCount(fonts.length)
             setFamilyCount(countFamilies(fonts))
@@ -118,16 +127,23 @@ export function useFontAccess() {
     }, [status])
 
     useEffect(() => {
-        if (!isLocalFontsApiAvailable()) return
+        if (!isLocalFontsApiAvailable()) {
+            return
+        }
+
         const wantsRefresh =
             new URLSearchParams(window.location.search).get('refresh') === '1'
+
         void loadCachedLocalFonts().then(cached => {
             setFontCount(cached.length)
             setFamilyCount(countFamilies(cached))
+
             if (!cached.length) {
                 setStatus('idle')
+
                 return
             }
+
             setStatus(wantsRefresh ? 'refresh-pending' : 'granted')
         })
     }, [])
@@ -141,8 +157,10 @@ function describeFontError(err: unknown): string {
             ? 'Chrome only reads local fonts right after a click. Use the button above.'
             : err.message
     }
+
     if (err instanceof Error && err.message === 'LOCAL_FONTS_API_UNAVAILABLE') {
         return 'This browser does not expose the Local Font Access API.'
     }
+
     return err instanceof Error ? err.message : 'Unknown error'
 }

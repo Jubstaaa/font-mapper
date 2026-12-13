@@ -108,9 +108,9 @@ export function FontMappingRow({
                 <div className="min-w-0 flex-1">
                     <FontCombobox
                         label={`Replacement font for ${source}`}
-                        onSelect={onChange}
                         options={options}
                         value={mapped}
+                        onSelect={onChange}
                     />
                 </div>
             </div>
@@ -128,13 +128,13 @@ export function FontMappingRow({
                     inert={inert}
                     mapped={mapped}
                     mapping={mapping}
+                    variants={variants}
                     onColorChange={onColorChange}
                     onLetterSpacingChange={onLetterSpacingChange}
                     onLineHeightChange={onLineHeightChange}
                     onScaleChange={onScaleChange}
                     onStyleChange={onStyleChange}
                     onWordSpacingChange={onWordSpacingChange}
-                    variants={variants}
                 />
             )}
         </li>
@@ -167,12 +167,12 @@ function MappingControls({
                 label="Scale"
                 max={SCALE_MAX}
                 min={SCALE_MIN}
+                persistedValue={mapping.scale ?? SCALE_DEFAULT}
+                step={SCALE_STEP}
                 onCommit={onScaleChange}
                 onReset={() => {
                     onScaleChange(SCALE_DEFAULT)
                 }}
-                persistedValue={mapping.scale ?? SCALE_DEFAULT}
-                step={SCALE_STEP}
             />
             <StyleToggles
                 boldActive={mapping.bold === true}
@@ -199,9 +199,17 @@ function rowClassName(
     warningKind: 'missing' | 'orphan' | null,
     mapped: boolean
 ): string {
-    if (warningKind === 'orphan') return 'border-border/40 bg-muted/30'
-    if (warningKind === 'missing')
+    if (warningKind === 'orphan') {
+        return 'border-border/40 bg-muted/30'
+    }
+
+    if (warningKind === 'missing') {
         return 'border-amber-500/40 bg-amber-500/[0.04]'
-    if (mapped) return 'border-primary/30 bg-primary/[0.03]'
+    }
+
+    if (mapped) {
+        return 'border-primary/30 bg-primary/[0.03]'
+    }
+
     return 'border-border/70 hover:border-border'
 }

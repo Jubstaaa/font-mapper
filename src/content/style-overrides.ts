@@ -16,6 +16,7 @@ export function overrideDeclarations(
     const declarations: StyleDeclaration[] = [
         ['font-family', quoteFamily(localName)],
     ]
+
     if (
         isFiniteNumber(mapping.scale) &&
         mapping.scale > 0 &&
@@ -26,18 +27,23 @@ export function overrideDeclarations(
             `${(originalSizePx * mapping.scale).toFixed(3)}px`,
         ])
     }
+
     if (isFiniteNumber(mapping.lineHeight) && mapping.lineHeight > 0) {
         declarations.push(['line-height', String(mapping.lineHeight)])
     }
+
     if (isFiniteNumber(mapping.letterSpacing)) {
         declarations.push(['letter-spacing', `${mapping.letterSpacing}em`])
     }
+
     if (isFiniteNumber(mapping.wordSpacing)) {
         declarations.push(['word-spacing', `${mapping.wordSpacing}em`])
     }
+
     if (typeof mapping.color === 'string' && mapping.color) {
         declarations.push(['color', mapping.color])
     }
+
     return declarations
 }
 
@@ -50,8 +56,12 @@ export function resolveLocalName(
             mapping,
             getFamilyVariants(mapping.name, fonts)
         )
-        if (target) return target.postscriptName
+
+        if (target) {
+            return target.postscriptName
+        }
     }
+
     return mapping.id || mapping.name
 }
 
@@ -62,7 +72,14 @@ function pickVariant(
     if (mapping.bold && mapping.italic && variants.boldItalic) {
         return variants.boldItalic
     }
-    if (mapping.bold && variants.bold) return variants.bold
-    if (mapping.italic && variants.italic) return variants.italic
+
+    if (mapping.bold && variants.bold) {
+        return variants.bold
+    }
+
+    if (mapping.italic && variants.italic) {
+        return variants.italic
+    }
+
     return variants.regular
 }
