@@ -75,9 +75,14 @@ above:
 
 - `storage` — to save your font mappings (sync storage) and the cached font
   list (local storage)
-- Host permission for `http://*/*` and `https://*/*` — so the content script can
-  detect and swap fonts on the websites you customize, and the toolbar badge can
-  show whether the current site has mappings
+- `activeTab` — to read the address of the tab you open the popup on, so it can
+  offer FontMapper for that site
+- `scripting` — to run the content script on the sites you allowed
+- Optional host access, one site at a time — FontMapper asks for a site only
+  when you choose "Allow on <site>" in the popup; the content script then
+  detects and swaps fonts on that site only, and the toolbar badge shows its
+  mappings. You can withdraw a site under the extension's site access settings
+  in Chrome.
 
 The Local Font Access permission is requested by Chrome at runtime, when you
 choose to load your installed fonts.

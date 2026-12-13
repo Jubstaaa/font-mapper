@@ -5,6 +5,7 @@ A Chrome extension that replaces any website's fonts with the fonts installed on
 <img src="store/screenshot-1280x800.png" alt="FontMapper replacing the fonts of a web page" />
 
 - Per-domain mappings, applied automatically on every visit and instantly while you edit.
+- Runs only on the sites you allow: the popup asks for access to a site the first time you open it there.
 - Mappings sync across devices through your Chrome profile.
 - A searchable font picker that previews each installed font in its own typeface.
 - Per-mapping scale, bold, italic, line height, letter and word spacing and text color.

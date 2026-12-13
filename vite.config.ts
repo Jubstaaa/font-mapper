@@ -6,14 +6,7 @@ import { defineConfig } from 'vite'
 import manifest from './manifest.config.ts'
 
 export default defineConfig({
-    plugins: [
-        react(),
-        tailwindcss(),
-        crx({
-            contentScripts: { standaloneFiles: ['src/content/content.ts'] },
-            manifest,
-        }),
-    ],
+    plugins: [react(), tailwindcss(), crx({ manifest })],
     resolve: {
         alias: {
             '@': `${import.meta.dirname}/src`,

@@ -3,6 +3,7 @@ import { migrateMappingsToSync } from '@/lib/chrome-storage-migration'
 import { logIgnored } from '@/lib/ignore-error'
 
 import { refreshAllBadges } from './badge'
+import { syncContentScripts } from './site-access'
 
 export function registerLifecycleListeners(): void {
     chrome.runtime.onInstalled.addListener(({ reason }) => {
@@ -10,6 +11,7 @@ export function registerLifecycleListeners(): void {
             openOptionsTab()
         }
 
+        void syncContentScripts()
         runMigrationThenRefreshBadges()
     })
 

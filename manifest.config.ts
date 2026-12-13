@@ -21,22 +21,21 @@ export default defineManifest({
         service_worker: 'src/background/background.ts',
         type: 'module',
     },
-    content_scripts: [
-        {
-            all_frames: false,
-            js: ['src/content/content.ts'],
-            matches: WEB_PAGES,
-            run_at: 'document_start',
-        },
-    ],
     description:
         'Replace any website’s fonts with the fonts installed on your computer — per domain.',
-    host_permissions: WEB_PAGES,
     icons,
     manifest_version: 3,
     minimum_chrome_version: '103',
     name: 'FontMapper – Local Fonts for Any Website',
+    optional_host_permissions: WEB_PAGES,
     options_page: 'options.html',
-    permissions: ['storage'],
+    permissions: ['activeTab', 'scripting', 'storage'],
     version: pkg.version,
+    web_accessible_resources: [
+        {
+            matches: WEB_PAGES,
+            resources: ['<dynamic_resource>'],
+            use_dynamic_url: true,
+        },
+    ],
 })
