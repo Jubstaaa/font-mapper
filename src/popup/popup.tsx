@@ -34,10 +34,10 @@ export function Popup() {
 
             <main className="min-h-[200px]">
                 <PopupStatusPanel
-                    onOpenOptions={handleOpenOptions}
-                    onReload={handleReload}
                     sourceCount={allSources.length}
                     status={status}
+                    onOpenOptions={handleOpenOptions}
+                    onReload={handleReload}
                 />
                 {status === 'ready' && cacheStale && (
                     <StaleFontsBanner onRefresh={handleRefreshFonts} />
@@ -49,10 +49,10 @@ export function Popup() {
                 <PopupFooter
                     familyCount={familyOptions.length}
                     mappedCount={mappedCount}
-                    onRefreshFonts={handleRefreshFonts}
-                    onReset={handleReset}
                     styleCount={localFonts.length}
                     totalCount={totalCount}
+                    onRefreshFonts={handleRefreshFonts}
+                    onReset={handleReset}
                 />
             )}
         </div>

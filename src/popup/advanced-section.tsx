@@ -56,8 +56,8 @@ export function AdvancedSection({
     return (
         <Collapsible
             className="flex flex-col"
-            onOpenChange={setAdvancedOpen}
-            open={advancedOpen}>
+            open={advancedOpen}
+            onOpenChange={setAdvancedOpen}>
             <CollapsibleTrigger
                 className={cn(
                     'flex items-center justify-between gap-2 border-t border-primary/15 px-2.5 py-1.5 text-left text-[10px] font-medium uppercase tracking-wide text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground',
@@ -90,12 +90,12 @@ export function AdvancedSection({
                     label="Line"
                     max={LINE_HEIGHT_MAX}
                     min={LINE_HEIGHT_MIN}
+                    persistedValue={mapping.lineHeight ?? LINE_HEIGHT_DEFAULT}
+                    step={LINE_HEIGHT_STEP}
                     onCommit={onLineHeightChange}
                     onReset={() => {
                         onLineHeightChange(undefined)
                     }}
-                    persistedValue={mapping.lineHeight ?? LINE_HEIGHT_DEFAULT}
-                    step={LINE_HEIGHT_STEP}
                 />
                 <LabeledSlider
                     defaultValue={LETTER_SP_DEFAULT}
@@ -104,12 +104,12 @@ export function AdvancedSection({
                     label="Letter"
                     max={LETTER_SP_MAX}
                     min={LETTER_SP_MIN}
+                    persistedValue={mapping.letterSpacing ?? LETTER_SP_DEFAULT}
+                    step={LETTER_SP_STEP}
                     onCommit={onLetterSpacingChange}
                     onReset={() => {
                         onLetterSpacingChange(undefined)
                     }}
-                    persistedValue={mapping.letterSpacing ?? LETTER_SP_DEFAULT}
-                    step={LETTER_SP_STEP}
                 />
                 <LabeledSlider
                     defaultValue={WORD_SP_DEFAULT}
@@ -118,20 +118,20 @@ export function AdvancedSection({
                     label="Word"
                     max={WORD_SP_MAX}
                     min={WORD_SP_MIN}
+                    persistedValue={mapping.wordSpacing ?? WORD_SP_DEFAULT}
+                    step={WORD_SP_STEP}
                     onCommit={onWordSpacingChange}
                     onReset={() => {
                         onWordSpacingChange(undefined)
                     }}
-                    persistedValue={mapping.wordSpacing ?? WORD_SP_DEFAULT}
-                    step={WORD_SP_STEP}
                 />
                 <AdvancedColor
                     inert={inert}
+                    persistedValue={mapping.color}
                     onCommit={onColorChange}
                     onReset={() => {
                         onColorChange(undefined)
                     }}
-                    persistedValue={mapping.color}
                 />
             </CollapsibleContent>
         </Collapsible>

@@ -69,7 +69,7 @@ function DeniedPanel({
                     {errorMessage}
                 </code>
             )}
-            <Button onClick={onGrant} size="sm">
+            <Button size="sm" onClick={onGrant}>
                 Try again
             </Button>
         </div>
@@ -102,7 +102,7 @@ function GrantedPanel({
                 styles) cached. Open the FontMapper popup on any site to start
                 mapping.
             </p>
-            <Button onClick={onGrant} size="sm" variant="outline">
+            <Button size="sm" variant="outline" onClick={onGrant}>
                 <RefreshCw className="mr-1.5 size-3.5" />
                 Refresh font list
             </Button>
@@ -131,7 +131,7 @@ function IdlePanel({ onGrant }: { onGrant: () => void }) {
                 installed on your computer. Nothing leaves your device — the
                 list is cached locally so swaps are instant.
             </p>
-            <Button className="mt-2" onClick={onGrant} size="lg">
+            <Button className="mt-2" size="lg" onClick={onGrant}>
                 Grant font access
             </Button>
         </div>
@@ -166,7 +166,7 @@ function RefreshPendingPanel({
                 <span className="font-medium text-foreground">{fontCount}</span>{' '}
                 styles are cached right now.
             </p>
-            <Button className="mt-2" onClick={onGrant} size="lg">
+            <Button className="mt-2" size="lg" onClick={onGrant}>
                 <RefreshCw className="mr-1.5 size-4" />
                 Rescan fonts
             </Button>

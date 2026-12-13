@@ -30,17 +30,17 @@ export function PopupFooter({
                 <Button
                     className="h-7 px-2 text-[11px]"
                     disabled={mappedCount === 0}
-                    onClick={() => void onReset()}
                     size="sm"
-                    variant="ghost">
+                    variant="ghost"
+                    onClick={() => void onReset()}>
                     <RotateCcw className="mr-1 size-3" />
                     Reset site
                 </Button>
             </footer>
             <button
                 className="flex w-full items-center justify-center gap-1 border-t border-border/60 bg-muted/30 py-1.5 text-[10px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                onClick={onRefreshFonts}
-                type="button">
+                type="button"
+                onClick={onRefreshFonts}>
                 <RefreshCw className="size-2.5" />
                 Refresh local fonts ({familyCount} families · {styleCount}{' '}
                 styles)

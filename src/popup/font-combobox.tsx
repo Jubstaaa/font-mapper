@@ -37,7 +37,7 @@ export function FontCombobox({
 
     return (
         <div className="flex w-full min-w-0 items-center gap-1">
-            <Popover onOpenChange={setOpen} open={open}>
+            <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Button
                         aria-expanded={open}
@@ -77,12 +77,12 @@ export function FontCombobox({
                             <CommandEmpty>No matching font.</CommandEmpty>
                             <CommandGroup>
                                 <FontOptions
+                                    options={options}
+                                    value={value}
                                     onPick={opt => {
                                         onSelect(opt === value ? null : opt)
                                         setOpen(false)
                                     }}
-                                    options={options}
-                                    value={value}
                                 />
                             </CommandGroup>
                         </CommandList>
@@ -94,12 +94,12 @@ export function FontCombobox({
                 <Button
                     aria-label="Clear mapping"
                     className="shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
-                    onClick={() => {
-                        onSelect(null)
-                    }}
                     size="icon-xs"
                     type="button"
-                    variant="ghost">
+                    variant="ghost"
+                    onClick={() => {
+                        onSelect(null)
+                    }}>
                     <X className="size-3" />
                 </Button>
             )}
@@ -118,13 +118,13 @@ function FontOptions({
 }) {
     return options.map(opt => (
         <CommandItem
-            className="text-xs"
             key={opt}
+            className="text-xs"
+            style={{ fontFamily: `${quoteFamily(opt)}, sans-serif` }}
+            value={opt}
             onSelect={() => {
                 onPick(opt)
-            }}
-            style={{ fontFamily: `${quoteFamily(opt)}, sans-serif` }}
-            value={opt}>
+            }}>
             <span className="min-w-0 flex-1 truncate">{opt}</span>
             <Check
                 className={cn(

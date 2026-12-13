@@ -88,13 +88,16 @@ describe('matching', () => {
 describe('batching', () => {
     it('reads every computed style before writing any override', () => {
         const other = document.createElement('p')
+
         other.style.fontFamily = 'Helvetica'
         document.body.append(other)
         const calls: string[] = []
         const getComputedStyle = window.getComputedStyle.bind(window)
         const setProperty = CSSStyleDeclaration.prototype.setProperty
+
         vi.spyOn(window, 'getComputedStyle').mockImplementation(node => {
             calls.push('read')
+
             return getComputedStyle(node)
         })
         vi.spyOn(

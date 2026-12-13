@@ -47,20 +47,20 @@ export function StyleToggles({
                     available={boldAvailable}
                     icon={Bold}
                     label="Bold"
+                    unavailableHint={`No bold variant available for ${mappedName}`}
                     onClick={() => {
                         onChange({ bold: !boldActive, italic: italicActive })
                     }}
-                    unavailableHint={`No bold variant available for ${mappedName}`}
                 />
                 <StyleToggle
                     active={italicActive}
                     available={italicAvailable}
                     icon={Italic}
                     label="Italic"
+                    unavailableHint={`No italic variant available for ${mappedName}`}
                     onClick={() => {
                         onChange({ bold: boldActive, italic: !italicActive })
                     }}
-                    unavailableHint={`No italic variant available for ${mappedName}`}
                 />
             </div>
         </div>
@@ -80,10 +80,10 @@ function StyleToggle({
             aria-label={label}
             className="size-6 min-w-6 rounded-sm px-0 data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary/90"
             disabled={!available}
-            onPressedChange={onClick}
             pressed={active}
             title={available ? label : unavailableHint}
-            variant="outline">
+            variant="outline"
+            onPressedChange={onClick}>
             <Icon className="size-3" />
         </Toggle>
     )

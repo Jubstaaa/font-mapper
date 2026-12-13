@@ -37,8 +37,8 @@ export function Options() {
                     errorMessage={errorMessage}
                     familyCount={familyCount}
                     fontCount={fontCount}
-                    onGrant={() => void handleGrant()}
                     status={status}
+                    onGrant={() => void handleGrant()}
                 />
 
                 <BackupCard

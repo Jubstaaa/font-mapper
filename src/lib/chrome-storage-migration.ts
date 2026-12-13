@@ -7,11 +7,15 @@ export async function migrateMappingsToSync(): Promise<void> {
         readLegacy('sync'),
         readLegacy('local'),
     ])
+
     if (!Object.keys(sync).length && !Object.keys(local).length) {
         await removeLegacy()
+
         return
     }
+
     const merged: FontMapStore = normalizeStore({ ...sync, ...local })
+
     try {
         await writeHosts(merged)
         await removeLegacy()
@@ -27,6 +31,7 @@ async function readLegacy(
     area: 'local' | 'sync'
 ): Promise<Record<string, unknown>> {
     const value = (await chrome.storage[area].get(STORAGE_KEY))[STORAGE_KEY]
+
     return value && typeof value === 'object'
         ? (value as Record<string, unknown>)
         : {}

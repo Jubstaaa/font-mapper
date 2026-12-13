@@ -18,8 +18,11 @@ describe('MappingWarning', () => {
         const trigger = screen
             .getByText('Target font missing')
             .closest('[data-slot="tooltip-trigger"]')
-        if (!(trigger instanceof HTMLElement))
+
+        if (!(trigger instanceof HTMLElement)) {
             throw new TypeError('No tooltip trigger')
+        }
+
         expect(trigger.tabIndex).toBe(0)
 
         fireEvent.focus(trigger)

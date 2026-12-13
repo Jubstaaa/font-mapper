@@ -10,10 +10,15 @@ export interface FontIndex {
 export function buildFontIndex(localFonts: LocalFont[]): FontIndex {
     const familyOptions = [...new Set(localFonts.map(font => font.family))]
     const localFontIndex = new Map<string, string>()
+
     for (const family of familyOptions) {
         const target = getFamilyVariants(family, localFonts).regular
-        if (target) localFontIndex.set(family, target.postscriptName)
+
+        if (target) {
+            localFontIndex.set(family, target.postscriptName)
+        }
     }
+
     return { familyOptions, localFontIndex }
 }
 
@@ -28,8 +33,10 @@ export function changeTarget(
             Object.entries(mappings).filter(([key]) => key !== source)
         )
     }
+
     const psName = localFontIndex.get(target)
     const prevScale = mappings[source]?.scale
+
     return {
         ...mappings,
         [source]: {
@@ -45,5 +52,6 @@ export function listSources(usedFonts: string[], mappings: FontMap): string[] {
     const orphans = Object.keys(mappings)
         .filter(key => !used.has(key))
         .sort((a, b) => a.localeCompare(b))
+
     return [...usedFonts, ...orphans]
 }

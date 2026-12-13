@@ -60,12 +60,23 @@ export type FontMapping = z.infer<typeof currentMapping>
 export type LocalFont = z.infer<typeof cachedLocalFontsSchema>[number]
 
 export function normalizeMappings(raw: unknown): Record<string, FontMapping> {
-    if (!raw || typeof raw !== 'object') return {}
-    const out: Record<string, FontMapping> = {}
-    for (const [source, value] of Object.entries(raw)) {
-        if (source === '__proto__') continue
-        const parsed = storedMapping.safeParse(value)
-        if (parsed.success) out[source] = parsed.data
+    if (!raw || typeof raw !== 'object') {
+        return {}
     }
+
+    const out: Record<string, FontMapping> = {}
+
+    for (const [source, value] of Object.entries(raw)) {
+        if (source === '__proto__') {
+            continue
+        }
+
+        const parsed = storedMapping.safeParse(value)
+
+        if (parsed.success) {
+            out[source] = parsed.data
+        }
+    }
+
     return out
 }

@@ -17,10 +17,10 @@ describe('LabeledSlider', () => {
                 label="Scale"
                 max={2}
                 min={0.5}
-                onCommit={noop}
-                onReset={noop}
                 persistedValue={1.2}
                 step={0.05}
+                onCommit={noop}
+                onReset={noop}
             />
         )
 

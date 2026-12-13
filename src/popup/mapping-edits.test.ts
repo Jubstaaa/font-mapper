@@ -19,6 +19,7 @@ describe('buildFontIndex', () => {
             font('Inter', 'Regular'),
             font('Lora', 'Regular'),
         ])
+
         expect(familyOptions).toEqual(['Inter', 'Lora'])
         expect(localFontIndex.get('Inter')).toBe('Inter-Regular')
         expect(localFontIndex.get('Lora')).toBe('Lora-Regular')
@@ -33,6 +34,7 @@ describe('changeTarget', () => {
             Arial: { name: 'Inter' },
             Times: { name: 'x' },
         }
+
         expect(changeTarget(mappings, 'Arial', null, index)).toEqual({
             Times: { name: 'x' },
         })
@@ -42,6 +44,7 @@ describe('changeTarget', () => {
         const mappings: FontMap = {
             Arial: { bold: true, name: 'Old', scale: 1.2 },
         }
+
         expect(changeTarget(mappings, 'Arial', 'Inter', index)).toEqual({
             Arial: { id: 'Inter-Regular', name: 'Inter', scale: 1.2 },
         })
@@ -61,6 +64,7 @@ describe('listSources', () => {
             Used: { name: 'c' },
             Zed: { name: 'a' },
         }
+
         expect(listSources(['Used', 'Other'], mappings)).toEqual([
             'Used',
             'Other',

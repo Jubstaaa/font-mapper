@@ -49,10 +49,23 @@ export function MappingList({
                     const sourceOnPage = usedFontsSet.has(font)
                     const targetAvailable =
                         !mapping?.name || localFontIndex.has(mapping.name)
+
                     return (
                         <FontMappingRow
                             key={font}
                             mapping={mapping}
+                            options={familyOptions}
+                            source={font}
+                            sourceOnPage={sourceOnPage}
+                            targetAvailable={targetAvailable}
+                            variants={
+                                mapping
+                                    ? getFamilyVariants(
+                                          mapping.name,
+                                          localFonts
+                                      )
+                                    : null
+                            }
                             onChange={value => {
                                 void handleChange(font, value)
                             }}
@@ -77,18 +90,6 @@ export function MappingList({
                             onWordSpacingChange={value => {
                                 handleWordSpacingChange(font, value)
                             }}
-                            options={familyOptions}
-                            source={font}
-                            sourceOnPage={sourceOnPage}
-                            targetAvailable={targetAvailable}
-                            variants={
-                                mapping
-                                    ? getFamilyVariants(
-                                          mapping.name,
-                                          localFonts
-                                      )
-                                    : null
-                            }
                         />
                     )
                 })}

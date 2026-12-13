@@ -47,6 +47,7 @@ describe('normalizeMappings', () => {
                 scale: Number.NaN,
             },
         })
+
         expect(result.a).toEqual({ name: 'x' })
     })
 
@@ -59,6 +60,7 @@ describe('normalizeMappings', () => {
                 wordSpacing: -0.6,
             },
         })
+
         expect(result.a).toEqual({ name: 'x' })
     })
 

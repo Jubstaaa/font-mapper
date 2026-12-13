@@ -17,6 +17,7 @@ afterEach(() => {
 describe('useFlushOnHide', () => {
     it('flushes when the popup page is hidden or torn down', () => {
         const debounced = { flush: vi.fn() }
+
         renderHook(() => {
             useFlushOnHide(debounced)
         })
