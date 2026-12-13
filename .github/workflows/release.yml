@@ -17,7 +17,7 @@ jobs:
         permissions:
             contents: write
             id-token: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/extension-release.yml@686bcaebd000a1a7dc882445e9b6ad0725b5186f # v8.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/extension-release.yml@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
         with:
             name: font-mapper
             extension-id: ${{ vars.CWS_EXTENSION_ID }}
