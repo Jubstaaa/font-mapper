@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import type { PopupStatus } from './use-popup-session'
 
 interface PopupStatusPanelProps {
+    hostname: string
+    onAllowSite: () => void
     onOpenOptions: () => void
     onReload: () => void
     sourceCount: number
@@ -12,6 +14,8 @@ interface PopupStatusPanelProps {
 }
 
 export function PopupStatusPanel({
+    hostname,
+    onAllowSite,
     onOpenOptions,
     onReload,
     sourceCount,
@@ -48,6 +52,22 @@ export function PopupStatusPanel({
                         onClick={onReload}>
                         <RefreshCw className="mr-1 size-3" />
                         Reload tab
+                    </Button>
+                </div>
+            )}
+
+            {status === 'site-access' && (
+                <div className="flex flex-col items-center justify-center gap-3 px-6 py-10 text-center">
+                    <Type className="size-5 text-muted-foreground" />
+                    <p className="max-w-[260px] text-xs leading-relaxed text-muted-foreground">
+                        Allow FontMapper to read and change {hostname} so it can
+                        detect its fonts and apply your mappings on every visit.
+                    </p>
+                    <Button
+                        className="h-7 text-[11px]"
+                        size="sm"
+                        onClick={onAllowSite}>
+                        Allow on {hostname}
                     </Button>
                 </div>
             )}

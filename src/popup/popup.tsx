@@ -11,6 +11,7 @@ export function Popup() {
         allSources,
         cacheStale,
         familyOptions,
+        handleAllowSite,
         handleOpenOptions,
         handleRefreshFonts,
         handleReload,
@@ -34,8 +35,10 @@ export function Popup() {
 
             <main className="min-h-[200px]">
                 <PopupStatusPanel
+                    hostname={hostname}
                     sourceCount={allSources.length}
                     status={status}
+                    onAllowSite={handleAllowSite}
                     onOpenOptions={handleOpenOptions}
                     onReload={handleReload}
                 />

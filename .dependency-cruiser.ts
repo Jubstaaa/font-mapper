@@ -4,7 +4,10 @@ const config: IConfiguration = {
     extends: '@jubstaa/config/dependency-cruiser',
     forbidden: [
         {
-            from: { path: '^src/(popup|options|background)/' },
+            from: {
+                path: '^src/(popup|options|background)/',
+                pathNot: '^src/background/site-access[.]ts$',
+            },
             name: 'surfaces-do-not-import-content',
             severity: 'error',
             to: { path: '^src/content/' },

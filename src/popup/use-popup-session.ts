@@ -11,9 +11,15 @@ import {
     loadMappingsForHost,
 } from '@/lib/chrome-storage'
 import { httpHostname } from '@/lib/page-host'
+import { hasSiteAccess } from '@/lib/site-access'
 
 export type PopupStatus =
-    'loading' | 'no-script' | 'permission-required' | 'ready' | 'restricted'
+    | 'loading'
+    | 'no-script'
+    | 'permission-required'
+    | 'ready'
+    | 'restricted'
+    | 'site-access'
 
 export function usePopupSession(onMappingsLoaded: (saved: FontMap) => void) {
     const [status, setStatus] = useState<PopupStatus>('loading')
@@ -38,6 +44,16 @@ export function usePopupSession(onMappingsLoaded: (saved: FontMap) => void) {
             if (!tab?.id || !tabHost) {
                 if (!aborted()) {
                     setStatus('restricted')
+                }
+
+                return
+            }
+
+            if (!(await hasSiteAccess(tabHost))) {
+                if (!aborted()) {
+                    setTabId(tab.id)
+                    setHostname(tabHost)
+                    setStatus('site-access')
                 }
 
                 return

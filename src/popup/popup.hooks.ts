@@ -2,6 +2,9 @@ import { useCallback, useMemo, useState } from 'react'
 
 import type { FontMap } from '@/lib/chrome-storage.types'
 
+import { logIgnored } from '@/lib/ignore-error'
+import { requestSiteAccess } from '@/lib/site-access'
+
 import { buildFontIndex, listSources } from './mapping-edits'
 import { useHighlightPort } from './use-highlight-port'
 import { useMappingEditor } from './use-mapping-editor'
@@ -42,6 +45,16 @@ export function usePopupController() {
         window.close()
     }, [tabId])
 
+    const handleAllowSite = useCallback(() => {
+        requestSiteAccess(hostname)
+            .then(granted => {
+                if (granted) {
+                    handleReload()
+                }
+            })
+            .catch(logIgnored('site access request'))
+    }, [handleReload, hostname])
+
     const handleOpenOptions = useCallback(() => {
         void chrome.runtime.openOptionsPage()
         window.close()
@@ -59,6 +72,7 @@ export function usePopupController() {
         allSources,
         cacheStale,
         familyOptions,
+        handleAllowSite,
         handleHover,
         handleOpenOptions,
         handleRefreshFonts,

@@ -10,7 +10,7 @@
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "paths": { "@/*": ["./src/*"] },
-        "types": ["chrome", "node", "vite/client"],
+        "types": ["@crxjs/vite-plugin/client", "chrome", "node", "vite/client"],
         "useDefineForClassFields": true
     },
     "include": ["src"]

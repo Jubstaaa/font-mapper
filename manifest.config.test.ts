@@ -4,8 +4,6 @@ import { describe, expect, it } from 'vitest'
 
 import manifestExport from './manifest.config'
 
-const WEB_PAGES = ['http://*/*', 'https://*/*']
-
 async function resolveManifest(manifest: ManifestV3Export) {
     return typeof manifest === 'function'
         ? manifest({ command: 'build', mode: 'production' })
@@ -13,12 +11,14 @@ async function resolveManifest(manifest: ManifestV3Export) {
 }
 
 describe('manifest', () => {
-    it('only asks for http(s) pages, the only pages FontMapper can map', async () => {
+    it('asks for no site up front, only http(s) sites the user allows one by one', async () => {
         const manifest = await resolveManifest(manifestExport)
 
-        expect(manifest.host_permissions).toEqual(WEB_PAGES)
-        expect(manifest.content_scripts?.map(script => script.matches)).toEqual(
-            [WEB_PAGES]
-        )
+        expect(manifest.host_permissions).toBeUndefined()
+        expect(manifest.content_scripts).toBeUndefined()
+        expect(manifest.optional_host_permissions).toEqual([
+            'http://*/*',
+            'https://*/*',
+        ])
     })
 })
