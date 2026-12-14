@@ -11,14 +11,11 @@ async function resolveManifest(manifest: ManifestV3Export) {
 }
 
 describe('manifest', () => {
-    it('asks for no site up front, only http(s) sites the user allows one by one', async () => {
+    it('asks for no site up front, only http(s) sites the user allows one by one, with the one pattern a per-site request is a subset of', async () => {
         const manifest = await resolveManifest(manifestExport)
 
         expect(manifest.host_permissions).toBeUndefined()
         expect(manifest.content_scripts).toBeUndefined()
-        expect(manifest.optional_host_permissions).toEqual([
-            'http://*/*',
-            'https://*/*',
-        ])
+        expect(manifest.optional_host_permissions).toEqual(['*://*/*'])
     })
 })
