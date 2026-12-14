@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.0](https://github.com/Jubstaaa/font-mapper/compare/v0.10.1...v0.11.0) (2026-12-14)
+
+
+### Features
+
+* run only on the sites the user allows ([#139](https://github.com/Jubstaaa/font-mapper/issues/139)) ([21cc58c](https://github.com/Jubstaaa/font-mapper/commit/21cc58c1089ca386bc74e045937db928f918984f))
+
+
+### Bug Fixes
+
+* request site access with the pattern the manifest allows ([#145](https://github.com/Jubstaaa/font-mapper/issues/145)) ([5686374](https://github.com/Jubstaaa/font-mapper/commit/5686374a2082533eceac989171cf56ffb3c83625))
+
 ## [0.10.1](https://github.com/Jubstaaa/font-mapper/compare/v0.10.0...v0.10.1) (2026-12-13)
 
 
