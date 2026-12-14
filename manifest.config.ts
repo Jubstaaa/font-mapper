@@ -2,7 +2,7 @@ import { defineManifest } from '@crxjs/vite-plugin'
 
 import pkg from './package.json' with { type: 'json' }
 
-const WEB_PAGES = ['http://*/*', 'https://*/*']
+const WEB_PAGES = ['*://*/*']
 
 const icons = {
     '16': 'icon-16.png',
