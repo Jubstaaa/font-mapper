@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/Jubstaaa/font-mapper/compare/v0.11.0...v0.11.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** override domutils to clear advisories ([#156](https://github.com/Jubstaaa/font-mapper/issues/156)) ([64e33a0](https://github.com/Jubstaaa/font-mapper/commit/64e33a0014f1758d6b613d391060edfc6f724ca4))
+
 ## [0.11.0](https://github.com/Jubstaaa/font-mapper/compare/v0.10.1...v0.11.0) (2026-12-14)
 
 
